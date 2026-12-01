@@ -137,6 +137,221 @@
             font-weight: 500;
         }
 
+        /* --- Модальне вікно пароля по F12 --- */
+        .pw-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9500;
+            padding: 20px;
+        }
+
+        .pw-overlay.open {
+            display: flex;
+        }
+
+        .pw-modal {
+            background: #18181c;
+            border: 1px solid rgba(220, 38, 38, 0.65);
+            border-radius: 14px;
+            padding: 24px;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .pw-modal h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .pw-modal p {
+            color: #a1a1aa;
+            font-size: 13.5px;
+            margin-bottom: 14px;
+        }
+
+        .pw-input {
+            width: 100%;
+            background: #111115;
+            border: 1px solid #3f3f46;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 15px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        .pw-input:focus {
+            border-color: #ef4444;
+        }
+
+        .pw-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .pw-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .pw-btn-ok {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .pw-btn-ok:hover {
+            background: #b91c1c;
+        }
+
+        .pw-btn-cancel {
+            background: #27272a;
+            color: #e4e4e7;
+        }
+
+        .pw-btn-cancel:hover {
+            background: #3f3f46;
+        }
+
+        .pw-error {
+            color: #f87171;
+            font-size: 13px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* --- Панель редагування після введення пароля --- */
+        .editor-toolbar {
+            display: none;
+            width: 100%;
+            background: rgba(24, 24, 28, 0.98);
+            border: 1px solid #ef4444;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .editor-toolbar.active {
+            display: block;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .editor-badge {
+            background: rgba(220, 38, 38, 0.22);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .editor-hint {
+            font-size: 13.5px;
+            color: #a1a1aa;
+            margin-bottom: 14px;
+        }
+
+        .editor-add-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .editor-field {
+            background: #111115;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            padding: 9px 11px;
+            color: #ffffff;
+            font-size: 13.5px;
+            outline: none;
+            width: 100%;
+        }
+
+        .editor-field:focus {
+            border-color: #ef4444;
+        }
+
+        .editor-textarea {
+            grid-column: 1 / -1;
+            min-height: 76px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .editor-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ed-btn {
+            background: #27272a;
+            color: #ffffff;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .ed-btn:hover {
+            background: #3f3f46;
+        }
+
+        .ed-btn-primary {
+            background: #dc2626;
+            border-color: #ef4444;
+        }
+
+        .ed-btn-primary:hover {
+            background: #b91c1c;
+        }
+
+        .editor-status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #86efac;
+            min-height: 18px;
+        }
+
+        body.edit-mode [data-editable="true"] {
+            outline: 1px dashed rgba(248, 113, 113, 0.55);
+            border-radius: 6px;
+            padding: 2px 4px;
+            cursor: text;
+        }
+
+        body.edit-mode [data-editable="true"]:focus {
+            outline: 2px solid #ef4444;
+            background: rgba(220, 38, 38, 0.08);
+        }
+
         /* --- Основний контейнер --- */
         .container {
             width: 100%;
@@ -591,6 +806,28 @@
         </div>
     </div>
 
+    <!-- Модальне вікно пароля при натисканні F12 -->
+    <div id="pw-gate" class="pw-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+        <div class="pw-modal">
+            <h3 id="pw-title">Вхід до редагування</h3>
+            <p>Введіть пароль, щоб редагувати інформацію прямо на сайті.</p>
+            <form id="pw-form">
+                <input
+                    type="password"
+                    id="pw-input"
+                    class="pw-input"
+                    placeholder="Пароль..."
+                    autocomplete="off"
+                >
+                <div class="pw-actions">
+                    <button type="submit" class="pw-btn pw-btn-ok">Увійти</button>
+                    <button type="button" id="pw-cancel" class="pw-btn pw-btn-cancel">Скасувати</button>
+                </div>
+                <div id="pw-error" class="pw-error">Невірний пароль.</div>
+            </form>
+        </div>
+    </div>
+
     <!-- Маленька вкладка "Для адміна" з краю екрана -->
     <button type="button" id="admin-edge-tab" class="admin-edge-tab" data-tab="admin-panel" title="Відкрити вкладку Для адміна">
         Для адміна
@@ -602,6 +839,32 @@
         <header class="top-box">
             <h1>Pizdabol.ua</h1>
         </header>
+
+        <!-- Панель редагування після введення пароля -->
+        <div id="editor-toolbar" class="editor-toolbar">
+            <div class="editor-header">
+                <span class="editor-badge">Режим редагування активний</span>
+                <button type="button" id="btn-exit-edit" class="ed-btn">Вимкнути режим</button>
+            </div>
+            <p class="editor-hint">
+                Клікніть по будь-якому тексту чи заголовку картки, щоб змінити його, або додайте новий запис нижче.
+            </p>
+            <div class="editor-add-box">
+                <select id="new-post-panel" class="editor-field" aria-label="Розділ нового запису">
+                    <option value="war-panel">Вкладка: Війна</option>
+                    <option value="news-panel">Вкладка: Новини</option>
+                </select>
+                <input type="text" id="new-post-meta" class="editor-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
+                <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст нового запису..."></textarea>
+            </div>
+            <div class="editor-btns">
+                <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати запис</button>
+                <button type="button" id="btn-save-content" class="ed-btn">Зберегти зміни</button>
+                <button type="button" id="btn-copy-html" class="ed-btn">Скопіювати HTML</button>
+                <button type="button" id="btn-reset-content" class="ed-btn">Скинути правки</button>
+            </div>
+            <div id="editor-status" class="editor-status"></div>
+        </div>
 
         <!-- Пошукова строка -->
         <div class="search-bar">
@@ -628,10 +891,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">01.12.2026 • 10:43</span>
-                            <span class="tag">Інформація №1</span>
+                            <span class="time-badge" data-editable="true">01.12.2026 • 10:43</span>
+                            <span class="tag" data-editable="true">Інформація №1</span>
                         </div>
-                        <div class="entry-content">
+                        <div class="entry-content" data-editable="true">
                             <p>
                                 Ось як стає світ у цей день, <strong>01.12.2026</strong>. Є кілька стражденних, чиї муки майже досягли двох сотень, та всього четверо тих, хто вистояв, поки війна триває без упину.
                             </p>
@@ -646,10 +909,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">01.12.2026 • 10:49</span>
-                            <span class="tag">Інформація №2</span>
+                            <span class="time-badge" data-editable="true">01.12.2026 • 10:49</span>
+                            <span class="tag" data-editable="true">Інформація №2</span>
                         </div>
-                        <div class="entry-content">
+                        <div class="entry-content" data-editable="true">
                             <p>
                                 У цю битву вривається <strong>ТАРІК (інфарматік)</strong>! Він виніс «глушилки», як молот Тора, і ворожа війна здригнулася та згасла,
                             </p>
@@ -662,15 +925,15 @@
                     <!-- Проміжний статус-бар з червоною підсвіткою -->
                     <div class="status-alert searchable-item">
                         <span class="pulse-dot"></span>
-                        <span>10:50 — Поки дорозвідка 🚨</span>
+                        <span data-editable="true">10:50 — Поки дорозвідка 🚨</span>
                     </div>
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">01.12.2026 • 11:00</span>
-                            <span class="tag">Інформація №3</span>
+                            <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
+                            <span class="tag" data-editable="true">Інформація №3</span>
                         </div>
-                        <div class="entry-content">
+                        <div class="entry-content" data-editable="true">
                             <p>
                                 Дойшли до нас звістки про тих, хто віддав свою душу,
                             </p>
@@ -696,11 +959,11 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">01.12.2026 • 11:00</span>
-                            <span class="tag">Новини</span>
+                            <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
+                            <span class="tag" data-editable="true">Новини</span>
                         </div>
-                        <h2 class="entry-title">Напрямок географії та навантаження</h2>
-                        <div class="entry-content">
+                        <h2 class="entry-title" data-editable="true">Напрямок географії та навантаження</h2>
+                        <div class="entry-content" data-editable="true">
                             <p>
                                 Надійшли звістки про тих, хто спускається у сім кіл пекла, щоб присвятити вічність <strong>географії</strong>. Нагадування: праця без відпочинку — тяжкий тягар.
                             </p>
@@ -709,11 +972,11 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">01.12.2026 • 10:50</span>
-                            <span class="tag">Новини</span>
+                            <span class="time-badge" data-editable="true">01.12.2026 • 10:50</span>
+                            <span class="tag" data-editable="true">Новини</span>
                         </div>
-                        <h2 class="entry-title">Статус розвідки після втручання ТАРІКА</h2>
-                        <div class="entry-content">
+                        <h2 class="entry-title" data-editable="true">Статус розвідки після втручання ТАРІКА</h2>
+                        <div class="entry-content" data-editable="true">
                             <p>
                                 Після застосування «глушилок» у мережі-павутині триває дорозвідка ситуації навколо <strong>ВНЛВОР</strong> та заборонених інструментів («чат джпт», «клод», «джимини»).
                             </p>
@@ -733,12 +996,12 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge">Контакти</span>
-                            <span class="tag">Реклама</span>
+                            <span class="time-badge" data-editable="true">Контакти</span>
+                            <span class="tag" data-editable="true">Реклама</span>
                         </div>
-                        <h2 class="entry-title">Замовлення реклами</h2>
+                        <h2 class="entry-title" data-editable="true">Замовлення реклами</h2>
                         <div class="entry-content">
-                            <p>
+                            <p data-editable="true">
                                 Для замовлення реклами звертайтеся за номерами:
                             </p>
                             <div class="phone-numbers">
@@ -800,6 +1063,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
+                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст прямо на сторінці.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -812,6 +1076,169 @@
     </div>
 
     <script>
+        // --- Пароль для відкриття редагування по F12 (можна змінити на свій) ---
+        const ADMIN_EDIT_PASSWORD = '1234';
+        const CONTENT_STORAGE_KEY = 'pizdabol_ua_content_v1';
+
+        // --- Збереження та відновлення відредагованого контенту ---
+        const panelsContainer = document.getElementById('panels-container');
+        const initialPanelsHTML = panelsContainer.innerHTML;
+
+        try {
+            const savedPanelsHTML = localStorage.getItem(CONTENT_STORAGE_KEY);
+            if (savedPanelsHTML) {
+                panelsContainer.innerHTML = savedPanelsHTML;
+            }
+        } catch (_) {}
+
+        function setEditableState(enabled) {
+            document.body.classList.toggle('edit-mode', enabled);
+            document.querySelectorAll('[data-editable="true"]').forEach((el) => {
+                el.contentEditable = enabled ? 'true' : 'false';
+            });
+            const toolbar = document.getElementById('editor-toolbar');
+            if (toolbar) {
+                toolbar.classList.toggle('active', enabled);
+            }
+        }
+
+        function setEditorStatus(msg) {
+            const statusEl = document.getElementById('editor-status');
+            if (statusEl) statusEl.textContent = msg;
+        }
+
+        // --- Модальне вікно пароля ---
+        const pwGate = document.getElementById('pw-gate');
+        const pwForm = document.getElementById('pw-form');
+        const pwInput = document.getElementById('pw-input');
+        const pwCancel = document.getElementById('pw-cancel');
+        const pwError = document.getElementById('pw-error');
+
+        function openPasswordModal() {
+            if (document.body.classList.contains('edit-mode')) {
+                document.getElementById('editor-toolbar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                return;
+            }
+            pwError.style.display = 'none';
+            pwInput.value = '';
+            pwGate.classList.add('open');
+            setTimeout(() => pwInput.focus(), 30);
+        }
+
+        function closePasswordModal() {
+            pwGate.classList.remove('open');
+            pwError.style.display = 'none';
+        }
+
+        pwCancel.addEventListener('click', closePasswordModal);
+        pwGate.addEventListener('click', (e) => {
+            if (e.target === pwGate) closePasswordModal();
+        });
+
+        pwForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (pwInput.value === ADMIN_EDIT_PASSWORD) {
+                closePasswordModal();
+                setEditableState(true);
+                setEditorStatus('Редагування увімкнено.');
+            } else {
+                pwError.style.display = 'block';
+                pwInput.select();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e')) {
+                e.preventDefault();
+                openPasswordModal();
+            } else if (e.key === 'Escape' && pwGate.classList.contains('open')) {
+                closePasswordModal();
+            }
+        });
+
+        // --- Кнопки панелі редагування ---
+        document.getElementById('btn-exit-edit')?.addEventListener('click', () => {
+            setEditableState(false);
+        });
+
+        document.getElementById('btn-save-content')?.addEventListener('click', () => {
+            try {
+                localStorage.setItem(CONTENT_STORAGE_KEY, panelsContainer.innerHTML);
+                setEditorStatus('Зміни збережено у браузері.');
+            } catch (_) {
+                setEditorStatus('Не вдалося зберегти у браузері.');
+            }
+        });
+
+        document.getElementById('btn-add-post')?.addEventListener('click', () => {
+            const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
+            const metaText = (document.getElementById('new-post-meta')?.value || '').trim() || 'Оновлення';
+            const bodyText = (document.getElementById('new-post-text')?.value || '').trim();
+
+            if (!bodyText) {
+                setEditorStatus('Введіть текст нового запису.');
+                return;
+            }
+
+            const feed = document.querySelector(`#${targetPanelId} .feed`);
+            const emptyEl = document.getElementById(targetPanelId === 'war-panel' ? 'war-empty' : 'news-empty');
+            if (!feed) return;
+
+            const article = document.createElement('article');
+            article.className = 'entry-card searchable-item';
+
+            const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+            const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
+
+            article.innerHTML = `
+                <div class="entry-meta">
+                    <span class="time-badge" data-editable="true">${safeMeta}</span>
+                    <span class="tag" data-editable="true">${tagLabel}</span>
+                </div>
+                <div class="entry-content" data-editable="true">
+                    <p>${safeBody}</p>
+                </div>
+            `;
+
+            if (emptyEl) {
+                feed.insertBefore(article, emptyEl);
+            } else {
+                feed.appendChild(article);
+            }
+
+            setEditableState(true);
+            document.getElementById('new-post-text').value = '';
+            try {
+                localStorage.setItem(CONTENT_STORAGE_KEY, panelsContainer.innerHTML);
+            } catch (_) {}
+            setEditorStatus('Новий запис додано.');
+        });
+
+        document.getElementById('btn-copy-html')?.addEventListener('click', () => {
+            const clone = document.documentElement.cloneNode(true);
+            clone.querySelector('body')?.classList.remove('edit-mode');
+            clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+            clone.querySelector('#editor-toolbar')?.classList.remove('active');
+            const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+            navigator.clipboard?.writeText(htmlString).then(
+                () => setEditorStatus('Повний HTML скопійовано у буфер обміну.'),
+                () => setEditorStatus('Не вдалося автоматично скопіювати.')
+            );
+        });
+
+        document.getElementById('btn-reset-content')?.addEventListener('click', () => {
+            try {
+                localStorage.removeItem(CONTENT_STORAGE_KEY);
+            } catch (_) {}
+            panelsContainer.innerHTML = initialPanelsHTML;
+            setEditableState(true);
+            bindAdClickListeners();
+            applySearchFilter();
+            setEditorStatus('Початковий текст відновлено.');
+        });
+
         // --- Лічильник активності (localStorage) ---
         const STATS_STORAGE_KEY = 'pizdabol_ua_stats_v1';
 
@@ -926,16 +1353,22 @@
         });
 
         // --- Підрахунок кліків по контактах реклами ---
-        document.querySelectorAll('.tg-contact-link').forEach((link) => {
-            link.addEventListener('click', () => {
-                const contact = link.dataset.contact || '';
-                stats.adClicks += 1;
-                if (contact.includes('838 995')) stats.ad838995 += 1;
-                if (contact.includes('838 547')) stats.ad838547 += 1;
-                saveStats(stats);
-                renderStatsUI();
+        function bindAdClickListeners() {
+            document.querySelectorAll('.tg-contact-link').forEach((link) => {
+                if (link.dataset.bound === '1') return;
+                link.dataset.bound = '1';
+                link.addEventListener('click', () => {
+                    const contact = link.dataset.contact || '';
+                    stats.adClicks += 1;
+                    if (contact.includes('838 995')) stats.ad838995 += 1;
+                    if (contact.includes('838 547')) stats.ad838547 += 1;
+                    saveStats(stats);
+                    renderStatsUI();
+                });
             });
-        });
+        }
+
+        bindAdClickListeners();
 
         // --- Скидання лічильника ---
         const btnResetStats = document.getElementById('btn-reset-stats');

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВІЙНА — Хроніка 01.12.2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0e0e11;
+            color: #e4e4e7;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 16px 80px;
+            line-height: 1.65;
+            background-image: radial-gradient(circle at 50% 0%, #2a1215 0%, #0e0e11 45%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* --- Фоновий шар зі смайликами ракет --- */
+        .rockets-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .rocket-item {
+            position: absolute;
+            user-select: none;
+            filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.25));
+        }
+
+        /* --- Вікно перевірки віку 18+ --- */
+        .age-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 12, 0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .age-modal {
+            background: #18181c;
+            border: 1px solid #3f1d21;
+            border-radius: 16px;
+            padding: 32px 28px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(220, 38, 38, 0.15);
+        }
+
+        .age-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: #fff;
+            font-weight: 800;
+            font-size: 20px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .age-modal h2 {
+            font-size: 22px;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .age-modal p {
+            font-size: 15px;
+            color: #a1a1aa;
+            margin-bottom: 24px;
+        }
+
+        .age-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .age-buttons button {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        .age-buttons button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-confirm {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-confirm:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-deny {
+            background-color: #27272a;
+            color: #d4d4d8;
+        }
+
+        .btn-deny:hover {
+            background-color: #3f3f46;
+        }
+
+        .age-error-msg {
+            display: none;
+            margin-top: 16px !important;
+            margin-bottom: 0 !important;
+            color: #f87171 !important;
+            font-size: 14px !important;
+            font-weight: 500;
+        }
+
+        /* --- Основний контейнер --- */
+        .container {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Верхнє маленьке віконце */
+        .top-box {
+            background-color: #18181c;
+            border: 2px solid #dc2626;
+            border-radius: 12px;
+            padding: 14px 36px;
+            box-shadow: 0 0 25px rgba(220, 38, 38, 0.25);
+            text-align: center;
+        }
+
+        .top-box h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #ffffff;
+        }
+
+        /* Перемикач вкладок */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            background: #141418;
+            border: 1px solid #27272a;
+            padding: 6px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .nav-tab {
+            background: transparent;
+            color: #a1a1aa;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-tab:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-tab.active {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
+        }
+
+        .tab-panel {
+            display: none;
+            width: 100%;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* --- Стрічка хроніки --- */
+        .chronicle {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .entry-card {
+            background-color: rgba(22, 22, 26, 0.94);
+            border: 1px solid #27272a;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.2s ease;
+            overflow: hidden;
+        }
+
+        .entry-card:hover {
+            border-color: #3f3f46;
+        }
+
+        .entry-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .time-badge {
+            color: #a1a1aa;
+            font-family: monospace;
+            font-size: 13px;
+        }
+
+        .tag {
+            background: rgba(220, 38, 38, 0.15);
+            color: #f87171;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .entry-image-container {
+            width: 100%;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #27272a;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .entry-image {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        .entry-content p {
+            font-size: 16.5px;
+            margin-bottom: 14px;
+            color: #e4e4e7;
+        }
+
+        .entry-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .weapon {
+            color: #fca5a5;
+            font-weight: 600;
+        }
+
+        .story-quote,
+        .scripture-quote {
+            background: rgba(220, 38, 38, 0.08);
+            border-left: 3px solid #dc2626;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin: 14px 0;
+            color: #f4f4f5;
+            font-size: 16px;
+        }
+
+        .scripture-quote {
+            font-style: italic;
+            color: #d4d4d8;
+        }
+
+        .final-line {
+            margin-top: 14px;
+            font-weight: 500;
+            color: #ffffff;
+        }
+
+        /* Плашка "Поки дорозвідка" з червоною підсвіткою */
+        .status-alert {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(90deg, rgba(127, 29, 29, 0.35), rgba(185, 28, 28, 0.28), rgba(127, 29, 29, 0.35));
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            color: #fecaca;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15.5px;
+            box-shadow:
+                0 0 18px rgba(220, 38, 38, 0.45),
+                0 0 38px rgba(239, 68, 68, 0.22),
+                inset 0 0 16px rgba(220, 38, 38, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .status-alert:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 0 24px rgba(239, 68, 68, 0.65),
+                0 0 48px rgba(220, 38, 38, 0.35),
+                inset 0 0 22px rgba(239, 68, 68, 0.3);
+        }
+
+        .pulse-dot {
+            width: 11px;
+            height: 11px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 10px #ef4444; }
+            70% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0), 0 0 14px #ef4444; }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 10px #ef4444; }
+        }
+
+        /* --- Вкладка "Для адміна" --- */
+        .admin-card {
+            background-color: rgba(22, 22, 26, 0.95);
+            border: 1px dashed rgba(220, 38, 38, 0.65);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .admin-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .admin-subtitle {
+            font-size: 14px;
+            color: #a1a1aa;
+            margin-bottom: 14px;
+        }
+
+        .save-status {
+            font-size: 13px;
+            color: #fca5a5;
+            margin-bottom: 18px;
+        }
+
+        .admin-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-upload {
+            background: rgba(127, 29, 29, 0.45);
+            color: #fecaca;
+            border: 1px solid #dc2626;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .btn-upload:hover {
+            background: rgba(185, 28, 28, 0.65);
+        }
+
+        .btn-upload:active {
+            transform: scale(0.98);
+        }
+
+        .admin-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .drop-slot {
+            background: #121216;
+            border: 1px dashed #3f3f46;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .drop-slot:hover,
+        .drop-slot.drag-over {
+            border-color: #ef4444;
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .drop-slot-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #f4f4f5;
+            margin-bottom: 8px;
+        }
+
+        .drop-slot-preview {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            border-radius: 6px;
+            display: block;
+            margin-bottom: 8px;
+            border: 1px solid #27272a;
+        }
+
+        .drop-slot-hint {
+            font-size: 11.5px;
+            color: #a1a1aa;
+        }
+
+        @media (max-width: 640px) {
+            .admin-slots {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фоновий шар зі смайликами ракет -->
+    <div id="rockets-bg" class="rockets-bg" aria-hidden="true"></div>
+
+    <!-- Модальне вікно перевірки віку 18+ -->
+    <div id="age-gate" class="age-overlay">
+        <div class="age-modal">
+            <div class="age-badge">18+</div>
+            <h2>Підтвердження віку</h2>
+            <p>Матеріали цієї хроніки містять кадри запеклих цифрових баталій. Вам вже виповнилося 18 років?</p>
+            <div class="age-buttons">
+                <button id="btn-yes" class="btn-confirm">Так, мені є 18</button>
+                <button id="btn-no" class="btn-deny">Ні</button>
+            </div>
+            <p id="age-error" class="age-error-msg">Доступ заборонено. Повертайтеся, коли підростете.</p>
+        </div>
+    </div>
+
+    <!-- Основний контент сайту -->
+    <div class="container">
+        <!-- Верхнє маленьке віконце -->
+        <header class="top-box">
+            <h1>Війна</h1>
+        </header>
+
+        <!-- Перемикач віконець -->
+        <nav class="nav-tabs" aria-label="Навігація по розділах">
+            <button type="button" class="nav-tab active" data-tab="chronicle-panel">Хроніка</button>
+            <button type="button" class="nav-tab" data-tab="admin-panel">Для адміна</button>
+        </nav>
+
+        <!-- Вкладка 1: Хроніка -->
+        <section id="chronicle-panel" class="tab-panel active">
+            <main class="chronicle">
+
+                <!-- Пост 1 -->
+                <article class="entry-card">
+                    <div class="entry-meta">
+                        <span class="time-badge">01.12.2026 • 10:43</span>
+                        <span class="tag">Зведення №1</span>
+                    </div>
+
+                    <div class="entry-image-container">
+                        <img id="img-1" src="" alt="Битва ШІ біля корпусу" class="entry-image">
+                    </div>
+
+                    <div class="entry-content">
+                        <p>
+                            Ось як стає світ у цей день, <strong>01.12.2026</strong>. Є кілька стражденних, чиї муки майже досягли двох сотень, та всього четверо тих, хто вистояв, поки війна триває без упину.
+                        </p>
+                        <p>
+                            І ось приходить заборона на зброю, що була дарована самим <strong>ВНЛВОР</strong>: <span class="weapon">«чат джпт»</span>, <span class="weapon">«клод»</span> та найстрашніша з усіх зброй — <span class="weapon">«джимини»</span>.
+                        </p>
+                        <blockquote class="scripture-quote">
+                            «Горе тим, хто називає зло добром і добро злом».
+                        </blockquote>
+                    </div>
+                </article>
+
+                <!-- Пост 2 -->
+                <article class="entry-card">
+                    <div class="entry-meta">
+                        <span class="time-badge">01.12.2026 • 10:49</span>
+                        <span class="tag">Переломний момент</span>
+                    </div>
+
+                    <div class="entry-image-container">
+                        <img id="img-2" src="" alt="Вривання Таріка" class="entry-image">
+                    </div>
+
+                    <div class="entry-content">
+                        <p>
+                            У цю битву вривається <strong>ТАРІК (інфарматік)</strong>! Він виніс «глушилки», як молот Тора, і ворожа війна здригнулася та згасла,
+                        </p>
+                        <blockquote class="story-quote">
+                            так свідчать ті, хто бачив цей тріумф. Усе це через мережу-павутину, де він здобув свою славу. <strong>СЛАВА ТАРІКУ</strong>, цьому завойовнику цифрових скарбів!
+                        </blockquote>
+                    </div>
+                </article>
+
+                <!-- Проміжний статус-бар з червоною підсвіткою -->
+                <div class="status-alert">
+                    <span class="pulse-dot"></span>
+                    <span>10:50 — Поки дорозвідка 🚨</span>
+                </div>
+
+                <!-- Пост 3 -->
+                <article class="entry-card">
+                    <div class="entry-meta">
+                        <span class="time-badge">01.12.2026 • 11:00</span>
+                        <span class="tag">Фінал</span>
+                    </div>
+
+                    <div class="entry-image-container">
+                        <img id="img-3" src="" alt="Хода з демонами та напис Географія" class="entry-image">
+                    </div>
+
+                    <div class="entry-content">
+                        <p>
+                            Дойшли до нас звістки про тих, хто віддав свою душу,
+                        </p>
+                        <blockquote class="story-quote">
+                            і ось вони всі разом спускаються у сім кіл пекла, аби присвятити вічність найвищому, найпрекраснішому та найблискучішому з усіх занять, яке в простолюдських мовах іменують <strong>географією</strong>.
+                        </blockquote>
+                        <p class="final-line">
+                            Істинно кажу вам, що праця без відпочинку є тяжким тягарем.
+                        </p>
+                    </div>
+                </article>
+
+            </main>
+        </section>
+
+        <!-- Вкладка 2: Для адміна -->
+        <section id="admin-panel" class="tab-panel">
+            <div class="admin-card">
+                <h2 class="admin-title">Для адміна — фотографії до хроніки</h2>
+                <p class="admin-subtitle">Обери фото (1–3) або перетягни картинку у потрібний слот. Фото автоматично залишаються у браузері.</p>
+                <div id="save-status" class="save-status">💾 Фото зберігаються в браузері автоматично після додавання</div>
+
+                <div class="admin-actions">
+                    <button type="button" id="btn-add-photos" class="btn-upload">Добавити фото</button>
+                    <input type="file" id="photo-file-input" accept="image/*" multiple hidden>
+                </div>
+
+                <div class="admin-slots">
+                    <div class="drop-slot" data-slot="1" tabindex="0">
+                        <div class="drop-slot-label">Зведення №1 (10:43)</div>
+                        <img id="preview-1" src="" alt="Прев'ю 1" class="drop-slot-preview">
+                        <div class="drop-slot-hint">Клікни або перетягни фото</div>
+                    </div>
+
+                    <div class="drop-slot" data-slot="2" tabindex="0">
+                        <div class="drop-slot-label">Переломний момент (10:49)</div>
+                        <img id="preview-2" src="" alt="Прев'ю 2" class="drop-slot-preview">
+                        <div class="drop-slot-hint">Клікни або перетягни фото</div>
+                    </div>
+
+                    <div class="drop-slot" data-slot="3" tabindex="0">
+                        <div class="drop-slot-label">Фінал (11:00)</div>
+                        <img id="preview-3" src="" alt="Прев'ю 3" class="drop-slot-preview">
+                        <div class="drop-slot-hint">Клікни або перетягни фото</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // --- Фонова розкладка ракет ---
+        function renderRocketsBackground() {
+            const rocketsBg = document.getElementById('rockets-bg');
+            if (!rocketsBg) return;
+            rocketsBg.innerHTML = '';
+
+            const positions = [
+                { top: '6%', left: '5%', size: 28, rotate: -32, opacity: 0.14 },
+                { top: '12%', left: '86%', size: 34, rotate: 24, opacity: 0.16 },
+                { top: '22%', left: '16%', size: 22, rotate: 15, opacity: 0.11 },
+                { top: '28%', left: '76%', size: 26, rotate: -40, opacity: 0.13 },
+                { top: '38%', left: '4%', size: 32, rotate: 38, opacity: 0.15 },
+                { top: '44%', left: '90%', size: 24, rotate: -18, opacity: 0.12 },
+                { top: '56%', left: '12%', size: 30, rotate: -25, opacity: 0.14 },
+                { top: '62%', left: '82%', size: 36, rotate: 30, opacity: 0.16 },
+                { top: '74%', left: '7%', size: 25, rotate: 20, opacity: 0.12 },
+                { top: '80%', left: '88%', size: 28, rotate: -35, opacity: 0.14 },
+                { top: '89%', left: '20%', size: 32, rotate: -15, opacity: 0.13 },
+                { top: '92%', left: '72%', size: 24, rotate: 42, opacity: 0.12 }
+            ];
+
+            positions.forEach((pos) => {
+                const span = document.createElement('span');
+                span.className = 'rocket-item';
+                span.textContent = '🚀';
+                span.style.top = pos.top;
+                span.style.left = pos.left;
+                span.style.fontSize = pos.size + 'px';
+                span.style.opacity = pos.opacity;
+                span.style.transform = `rotate(${pos.rotate}deg)`;
+                rocketsBg.appendChild(span);
+            });
+        }
+
+        renderRocketsBackground();
+
+        // --- Логіка вікна 18+ ---
+        const ageGate = document.getElementById('age-gate');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const ageError = document.getElementById('age-error');
+
+        btnYes.addEventListener('click', () => {
+            ageGate.style.opacity = '0';
+            setTimeout(() => {
+                ageGate.style.display = 'none';
+            }, 300);
+        });
+
+        btnNo.addEventListener('click', () => {
+            ageError.style.display = 'block';
+        });
+
+        // --- Перемикання вкладок ---
+        const tabs = document.querySelectorAll('.nav-tab');
+        const panels = document.querySelectorAll('.tab-panel');
+
+        tabs.forEach((tab) => {
+            tab.addEventListener('click', () => {
+                const targetId = tab.getAttribute('data-tab');
+                tabs.forEach((t) => t.classList.remove('active'));
+                panels.forEach((p) => p.classList.remove('active'));
+                tab.classList.add('active');
+                const targetPanel = document.getElementById(targetId);
+                if (targetPanel) targetPanel.classList.add('active');
+            });
+        });
+
+        // --- Збереження та завантаження фотографій у браузері ---
+        const STORAGE_KEY_PREFIX = 'war_chronicle_photo_';
+        const DB_NAME = 'WarChronicleDB';
+        const STORE_NAME = 'photos';
+
+        function createPlaceholderSvg(title, subtitle, accent) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+                    <defs>
+                        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#1a1618"/>
+                            <stop offset="100%" stop-color="#0f0f13"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="800" height="450" fill="url(#bg)"/>
+                    <rect x="24" y="24" width="752" height="402" rx="14" fill="none" stroke="${accent}" stroke-width="2" stroke-opacity="0.45"/>
+                    <text x="400" y="195" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="34" font-weight="700">${title}</text>
+                    <text x="400" y="245" text-anchor="middle" fill="#a1a1aa" font-family="Arial, sans-serif" font-size="20">${subtitle}</text>
+                </svg>
+            `.trim();
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const defaultPhotos = {
+            1: createPlaceholderSvg('ЗВЕДЕННЯ №1 • 10:43', 'ВНЛВОР • Битва цифрових моделей', '#ef4444'),
+            2: createPlaceholderSvg('ПЕРЕЛОМНИЙ МОМЕНТ • 10:49', 'ТАРІК (інфарматік) та «глушилки»', '#f59e0b'),
+            3: createPlaceholderSvg('ФІНАЛ • 11:00', 'ГЕОГРАФІЯ • Сім кіл пекла', '#dc2626')
+        };
+
+        function openPhotoDB() {
+            return new Promise((resolve) => {
+                if (!('indexedDB' in window)) {
+                    resolve(null);
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME);
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => resolve(null);
+            });
+        }
+
+        async function savePhotoToStorage(slotNumber, dataUrl) {
+            try {
+                localStorage.setItem(STORAGE_KEY_PREFIX + slotNumber, dataUrl);
+            } catch (e) {
+                // Ігноруємо переповнення localStorage, якщо спрацює IndexedDB
+            }
+            const db = await openPhotoDB();
+            if (!db) return;
+            await new Promise((resolve) => {
+                try {
+                    const tx = db.transaction(STORE_NAME, 'readwrite');
+                    tx.objectStore(STORE_NAME).put(dataUrl, String(slotNumber));
+                    tx.oncomplete = () => resolve();
+                    tx.onerror = () => resolve();
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        async function loadPhotoFromStorage(slotNumber) {
+            const db = await openPhotoDB();
+            if (db) {
+                const dbResult = await new Promise((resolve) => {
+                    try {
+                        const tx = db.transaction(STORE_NAME, 'readonly');
+                        const req = tx.objectStore(STORE_NAME).get(String(slotNumber));
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+                if (dbResult) return dbResult;
+            }
+            try {
+                return localStorage.getItem(STORAGE_KEY_PREFIX + slotNumber) || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyPhotoToUI(slotNumber, dataUrl) {
+            const finalSrc = dataUrl || defaultPhotos[slotNumber];
+            const mainImg = document.getElementById('img-' + slotNumber);
+            const previewImg = document.getElementById('preview-' + slotNumber);
+            if (mainImg) mainImg.src = finalSrc;
+            if (previewImg) previewImg.src = finalSrc;
+        }
+
+        async function initPhotos() {
+            for (const slot of [1, 2, 3]) {
+                const saved = await loadPhotoFromStorage(slot);
+                applyPhotoToUI(slot, saved);
+            }
+        }
+
+        initPhotos();
+
+        // --- Додавання фото у вкладці "Для адміна" ---
+        const btnAddPhotos = document.getElementById('btn-add-photos');
+        const fileInput = document.getElementById('photo-file-input');
+        const saveStatus = document.getElementById('save-status');
+        let activeTargetSlot = null;
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleFilesSelection(files, preferredSlot = null) {
+            const imageFiles = Array.from(files).filter((f) => f.type.startsWith('image/'));
+            if (!imageFiles.length) return;
+
+            if (preferredSlot) {
+                const dataUrl = await readFileAsDataUrl(imageFiles[0]);
+                applyPhotoToUI(preferredSlot, dataUrl);
+                await savePhotoToStorage(preferredSlot, dataUrl);
+                saveStatus.textContent = `✅ Фото збережено для слота №${preferredSlot}`;
+                return;
+            }
+
+            const slotsToFill = [1, 2, 3].slice(0, imageFiles.length);
+            for (let i = 0; i < slotsToFill.length; i++) {
+                const slot = slotsToFill[i];
+                const dataUrl = await readFileAsDataUrl(imageFiles[i]);
+                applyPhotoToUI(slot, dataUrl);
+                await savePhotoToStorage(slot, dataUrl);
+            }
+            saveStatus.textContent = `✅ Додано та збережено фото: ${slotsToFill.length}`;
+        }
+
+        btnAddPhotos.addEventListener('click', () => {
+            activeTargetSlot = null;
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', async (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                await handleFilesSelection(e.target.files, activeTargetSlot);
+                fileInput.value = '';
+                activeTargetSlot = null;
+            }
+        });
+
+        document.querySelectorAll('.drop-slot').forEach((slotEl) => {
+            const slotNum = Number(slotEl.getAttribute('data-slot'));
+
+            slotEl.addEventListener('click', () => {
+                activeTargetSlot = slotNum;
+                fileInput.click();
+            });
+
+            slotEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    activeTargetSlot = slotNum;
+                    fileInput.click();
+                }
+            });
+
+            slotEl.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slotEl.classList.add('drag-over');
+            });
+
+            slotEl.addEventListener('dragleave', () => {
+                slotEl.classList.remove('drag-over');
+            });
+
+            slotEl.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                slotEl.classList.remove('drag-over');
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    await handleFilesSelection(e.dataTransfer.files, slotNum);
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

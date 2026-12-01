@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pizdabol.ua — Інформація та новини</title>
+    <title>Pizdabol.ua — Інформація, новини та реклама</title>
     <style>
         * {
             margin: 0;
@@ -395,6 +395,25 @@
             color: #ffffff;
         }
 
+        .phone-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .phone-pill {
+            background: rgba(220, 38, 38, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+            color: #ffffff;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 16px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            letter-spacing: 1px;
+        }
+
         /* Плашка "Поки дорозвідка" з червоною підсвіткою */
         .status-alert {
             display: flex;
@@ -525,8 +544,8 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Пошук по вкладках, інформації та новинах..."
-                aria-label="Пошук по вкладках, інформації та новинах"
+                placeholder="Пошук по вкладках, інформації, новинах та рекламі..."
+                aria-label="Пошук по вкладках, інформації, новинах та рекламі"
             >
             <button type="button" id="search-clear" class="search-clear">Очистити</button>
         </div>
@@ -642,7 +661,35 @@
                 </main>
             </section>
 
-            <!-- Вкладка 3: Для адміна -->
+            <!-- Вкладка 3: Реклама -->
+            <section id="ads-panel" class="tab-panel">
+                <main class="feed">
+
+                    <article class="entry-card searchable-item">
+                        <div class="entry-meta">
+                            <span class="time-badge">Контакти</span>
+                            <span class="tag">Реклама</span>
+                        </div>
+                        <h2 class="entry-title">Замовлення реклами</h2>
+                        <div class="entry-content">
+                            <p>
+                                Для замовлення реклами звертайтеся за номерами:
+                            </p>
+                            <div class="phone-numbers">
+                                <span class="phone-pill">838 995</span>
+                                <span class="phone-pill">838 547</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <div id="ads-empty" class="empty-search" style="display: none;">
+                        За вашим запитом у розділі «Реклама» нічого не знайдено.
+                    </div>
+
+                </main>
+            </section>
+
+            <!-- Вкладка 4: Для адміна -->
             <section id="admin-panel" class="tab-panel">
                 <div class="admin-card searchable-item">
                     <h2 class="admin-title">Для адміна</h2>
@@ -650,7 +697,7 @@
                         Розділ керування сторінкою. Формат підготовлений для швидкого додавання нових вкладок та оновлення текстових матеріалів.
                     </p>
                     <ul class="admin-list">
-                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна» та «Новини».</li>
+                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна», «Новини» та «Реклама».</li>
                         <li><strong>Нові вкладки:</strong> додаються у масив <code>MAIN_TABS_CONFIG</code> у скрипті без зміни верстки.</li>
                         <li><strong>Доступ 18+:</strong> активується при кожному завантаженні сторінки.</li>
                     </ul>
@@ -717,7 +764,8 @@
         // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [
             { id: 'war-panel', label: 'Війна' },
-            { id: 'news-panel', label: 'Новини' }
+            { id: 'news-panel', label: 'Новини' },
+            { id: 'ads-panel', label: 'Реклама' }
         ];
 
         const navTabsEl = document.getElementById('nav-tabs');
@@ -766,11 +814,17 @@
         const searchInput = document.getElementById('search-input');
         const searchClear = document.getElementById('search-clear');
 
+        const SEARCHABLE_PANELS = [
+            { panelId: 'war-panel', emptyId: 'war-empty' },
+            { panelId: 'news-panel', emptyId: 'news-empty' },
+            { panelId: 'ads-panel', emptyId: 'ads-empty' }
+        ];
+
         function applySearchFilter() {
             const query = searchInput.value.trim().toLowerCase();
             searchClear.classList.toggle('visible', query.length > 0);
 
-            ['war-panel', 'news-panel'].forEach((panelId) => {
+            SEARCHABLE_PANELS.forEach(({ panelId, emptyId }) => {
                 const panel = document.getElementById(panelId);
                 if (!panel) return;
                 const items = panel.querySelectorAll('.searchable-item');
@@ -783,7 +837,7 @@
                     if (matches) visibleCount++;
                 });
 
-                const emptyEl = document.getElementById(panelId === 'war-panel' ? 'war-empty' : 'news-empty');
+                const emptyEl = document.getElementById(emptyId);
                 if (emptyEl) {
                     emptyEl.style.display = (query && visibleCount === 0) ? 'block' : 'none';
                 }

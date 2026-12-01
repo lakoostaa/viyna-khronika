@@ -502,7 +502,34 @@
         .admin-subtitle {
             font-size: 14.5px;
             color: #a1a1aa;
-            margin-bottom: 14px;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: #121216;
+            border: 1px solid #27272a;
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a1a1aa;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            font-family: monospace;
         }
 
         .admin-list {
@@ -519,6 +546,29 @@
             border: 1px solid #27272a;
             border-radius: 10px;
             padding: 12px 14px;
+        }
+
+        .admin-actions {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-reset-stats {
+            background: #27272a;
+            color: #f4f4f5;
+            border: 1px solid #3f3f46;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-reset-stats:hover {
+            background: rgba(220, 38, 38, 0.22);
+            border-color: #ef4444;
         }
     </style>
 </head>
@@ -694,7 +744,8 @@
                             <div class="phone-numbers">
                                 <a
                                     href="https://t.me/lakoostaa"
-                                    class="phone-pill"
+                                    class="phone-pill tg-contact-link"
+                                    data-contact="838 995 (@lakoostaa)"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="Написати в Telegram (@lakoostaa)"
@@ -704,7 +755,8 @@
 
                                 <a
                                     href="https://t.me/Iluha_martswg"
-                                    class="phone-pill"
+                                    class="phone-pill tg-contact-link"
+                                    data-contact="838 547 (@Iluha_martswg)"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="Написати в Telegram (@Iluha_martswg)"
@@ -725,15 +777,34 @@
             <!-- Вкладка 4: Для адміна -->
             <section id="admin-panel" class="tab-panel">
                 <div class="admin-card searchable-item">
-                    <h2 class="admin-title">Для адміна</h2>
+                    <h2 class="admin-title">Для адміна — Лічильник</h2>
                     <p class="admin-subtitle">
-                        Розділ керування сторінкою. Формат підготовлений для швидкого додавання нових вкладок та оновлення текстових матеріалів.
+                        Локальний лічильник активності на сайті (зберігається у поточному браузері).
                     </p>
+
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-label">Відкриттів сторінки</div>
+                            <div id="stat-visits" class="stat-value">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Підтверджень 18+</div>
+                            <div id="stat-age-yes" class="stat-value">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Кліків по рекламі</div>
+                            <div id="stat-ad-clicks" class="stat-value">0</div>
+                        </div>
+                    </div>
+
                     <ul class="admin-list">
-                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна», «Новини» та «Реклама».</li>
-                        <li><strong>Нові вкладки:</strong> додаються у масив <code>MAIN_TABS_CONFIG</code> у скрипті без зміни верстки.</li>
-                        <li><strong>Доступ 18+:</strong> активується при кожному завантаженні сторінки.</li>
+                        <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
+                        <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
                     </ul>
+
+                    <div class="admin-actions">
+                        <button type="button" id="btn-reset-stats" class="btn-reset-stats">Скинути лічильник</button>
+                    </div>
                 </div>
             </section>
 
@@ -741,6 +812,62 @@
     </div>
 
     <script>
+        // --- Лічильник активності (localStorage) ---
+        const STATS_STORAGE_KEY = 'pizdabol_ua_stats_v1';
+
+        function formatNow() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        function loadStats() {
+            const fallback = {
+                visits: 0,
+                ageYes: 0,
+                adClicks: 0,
+                ad838995: 0,
+                ad838547: 0,
+                lastVisit: '—'
+            };
+            try {
+                const raw = localStorage.getItem(STATS_STORAGE_KEY);
+                if (!raw) return fallback;
+                return { ...fallback, ...JSON.parse(raw) };
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function saveStats(stats) {
+            try {
+                localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+            } catch (_) {}
+        }
+
+        let stats = loadStats();
+        stats.visits += 1;
+        stats.lastVisit = formatNow();
+        saveStats(stats);
+
+        function renderStatsUI() {
+            const visitsEl = document.getElementById('stat-visits');
+            const ageYesEl = document.getElementById('stat-age-yes');
+            const adClicksEl = document.getElementById('stat-ad-clicks');
+            const lastVisitEl = document.getElementById('stat-last-visit');
+            const breakdownEl = document.getElementById('stat-ad-breakdown');
+
+            if (visitsEl) visitsEl.textContent = String(stats.visits);
+            if (ageYesEl) ageYesEl.textContent = String(stats.ageYes);
+            if (adClicksEl) adClicksEl.textContent = String(stats.adClicks);
+            if (lastVisitEl) lastVisitEl.textContent = stats.lastVisit;
+            if (breakdownEl) {
+                breakdownEl.textContent = `838 995: ${stats.ad838995} • 838 547: ${stats.ad838547}`;
+            }
+        }
+
+        renderStatsUI();
+
         // --- Фонова розкладка ракет ---
         function renderRocketsBackground() {
             const rocketsBg = document.getElementById('rockets-bg');
@@ -784,6 +911,10 @@
         const ageError = document.getElementById('age-error');
 
         btnYes.addEventListener('click', () => {
+            stats.ageYes += 1;
+            saveStats(stats);
+            renderStatsUI();
+
             ageGate.style.opacity = '0';
             setTimeout(() => {
                 ageGate.style.display = 'none';
@@ -793,6 +924,35 @@
         btnNo.addEventListener('click', () => {
             ageError.style.display = 'block';
         });
+
+        // --- Підрахунок кліків по контактах реклами ---
+        document.querySelectorAll('.tg-contact-link').forEach((link) => {
+            link.addEventListener('click', () => {
+                const contact = link.dataset.contact || '';
+                stats.adClicks += 1;
+                if (contact.includes('838 995')) stats.ad838995 += 1;
+                if (contact.includes('838 547')) stats.ad838547 += 1;
+                saveStats(stats);
+                renderStatsUI();
+            });
+        });
+
+        // --- Скидання лічильника ---
+        const btnResetStats = document.getElementById('btn-reset-stats');
+        if (btnResetStats) {
+            btnResetStats.addEventListener('click', () => {
+                stats = {
+                    visits: 1,
+                    ageYes: 0,
+                    adClicks: 0,
+                    ad838995: 0,
+                    ad838547: 0,
+                    lastVisit: formatNow()
+                };
+                saveStats(stats);
+                renderStatsUI();
+            });
+        }
 
         // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [

@@ -61,7 +61,7 @@
             justify-content: center;
             z-index: 9999;
             padding: 20px;
-            transition: opacity 0.25s ease, visibility 0.25s ease;
+            transition: opacity 0.3s ease;
         }
 
         .age-modal {
@@ -280,25 +280,6 @@
             font-size: 13.5px;
             color: #a1a1aa;
             margin-bottom: 14px;
-        }
-
-        /* Блок налаштування Gemini API ключа */
-        .editor-ai-box {
-            background: #121216;
-            border: 1px solid rgba(220, 38, 38, 0.45);
-            border-radius: 10px;
-            padding: 12px;
-            margin-bottom: 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .editor-ai-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
         }
 
         .editor-add-box {
@@ -553,7 +534,7 @@
             color: #ffffff;
         }
 
-        /* Пошукова строка + кнопка ШІ */
+        /* Пошукова строка зверху */
         .search-bar {
             width: 100%;
             position: relative;
@@ -574,7 +555,7 @@
             background: rgba(22, 22, 26, 0.95);
             border: 1px solid #27272a;
             border-radius: 12px;
-            padding: 12px 158px 12px 42px;
+            padding: 12px 42px 12px 42px;
             color: #ffffff;
             font-size: 15px;
             outline: none;
@@ -591,20 +572,14 @@
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2), 0 8px 24px rgba(0, 0, 0, 0.4);
         }
 
-        .search-actions {
-            position: absolute;
-            right: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
         .search-clear {
+            position: absolute;
+            right: 10px;
             background: #27272a;
             color: #e4e4e7;
             border: none;
             border-radius: 8px;
-            padding: 6px 9px;
+            padding: 4px 9px;
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
@@ -619,91 +594,7 @@
             background: #3f3f46;
         }
 
-        .ai-ask-btn {
-            background: linear-gradient(135deg, #dc2626, #991b1b);
-            color: #ffffff;
-            border: 1px solid rgba(248, 113, 113, 0.6);
-            border-radius: 8px;
-            padding: 6px 11px;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: 0 0 14px rgba(220, 38, 38, 0.35);
-            transition: transform 0.15s ease, filter 0.2s ease;
-        }
-
-        .ai-ask-btn:hover {
-            filter: brightness(1.1);
-            transform: translateY(-1px);
-        }
-
-        .ai-ask-btn:disabled {
-            opacity: 0.6;
-            cursor: wait;
-            transform: none;
-        }
-
-        /* Картка відповіді ШІ */
-        .ai-answer-box {
-            display: none;
-            width: 100%;
-            background: linear-gradient(180deg, rgba(30, 20, 24, 0.96) 0%, rgba(20, 20, 24, 0.98) 100%);
-            border: 1px solid rgba(239, 68, 68, 0.6);
-            border-radius: 14px;
-            padding: 18px 20px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 22px rgba(220, 38, 38, 0.18);
-        }
-
-        .ai-answer-box.visible {
-            display: block;
-        }
-
-        .ai-answer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .ai-answer-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(220, 38, 38, 0.2);
-            border: 1px solid rgba(248, 113, 113, 0.45);
-            color: #fca5a5;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-
-        .ai-close-btn {
-            background: #27272a;
-            color: #d4d4d8;
-            border: none;
-            border-radius: 7px;
-            padding: 4px 9px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .ai-close-btn:hover {
-            background: #3f3f46;
-            color: #ffffff;
-        }
-
-        .ai-answer-text {
-            font-size: 15.5px;
-            color: #f4f4f5;
-            white-space: pre-wrap;
-            line-height: 1.6;
-        }
-
-        /* Перемикач основних вкладок */
+        /* Перемикач основних вкладок (адаптивний під багато вкладок) */
         .nav-tabs {
             width: 100%;
             display: flex;
@@ -1069,8 +960,8 @@
             <h2>Підтвердження віку</h2>
             <p>Матеріали цієї сторінки містять опис цифрових баталій. Вам вже виповнилося 18 років?</p>
             <div class="age-buttons">
-                <button type="button" id="btn-yes" class="btn-confirm">Так, мені є 18</button>
-                <button type="button" id="btn-no" class="btn-deny">Ні</button>
+                <button id="btn-yes" class="btn-confirm">Так, мені є 18</button>
+                <button id="btn-no" class="btn-deny">Ні</button>
             </div>
             <p id="age-error" class="age-error-msg">Доступ заборонено. Повертайтеся, коли підростете.</p>
         </div>
@@ -1119,23 +1010,6 @@
             <p class="editor-hint">
                 Клікніть по тексту картки чи плашки, щоб змінити його, або скористайтеся кнопками «↑ Вгору», «↓ Вниз», «🖼 Фото», «🎬 Відео» та «🗑 Видалити» біля кожного елемента.
             </p>
-
-            <!-- Налаштування Gemini API ключа для ШІ-пошуку -->
-            <div class="editor-ai-box">
-                <span class="editor-media-label">✨ ШІ-помічник у пошуковій строці (Google Gemini API ключ)</span>
-                <div class="editor-ai-row">
-                    <input
-                        type="password"
-                        id="gemini-api-key-input"
-                        class="editor-field"
-                        placeholder="Вставте ключ AIza... з aistudio.google.com"
-                        style="flex: 1; min-width: 220px;"
-                    >
-                    <button type="button" id="btn-save-ai-key" class="ed-btn ed-btn-primary">Зберегти ключ</button>
-                    <button type="button" id="btn-clear-ai-key" class="ed-btn">Видалити ключ</button>
-                </div>
-            </div>
-
             <div class="editor-add-box">
                 <select id="new-post-type" class="editor-field" aria-label="Тип нового елемента">
                     <option value="card">Тип: Звичайна картка</option>
@@ -1189,29 +1063,17 @@
         <input type="file" id="card-photo-picker" accept="image/*" style="display: none;">
         <input type="file" id="card-video-picker" accept="video/*" style="display: none;">
 
-        <!-- Пошукова строка з вбудованим ШІ -->
+        <!-- Пошукова строка -->
         <div class="search-bar">
             <span class="search-icon" aria-hidden="true">🔍</span>
             <input
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Пошук або запитання до ШІ (натисніть Enter)..."
-                aria-label="Пошук по сайту або запитання до ШІ"
+                placeholder="Пошук по вкладках, інформації, новинах та рекламі..."
+                aria-label="Пошук по вкладках, інформації, новинах та рекламі"
             >
-            <div class="search-actions">
-                <button type="button" id="search-clear" class="search-clear" title="Очистити">✕</button>
-                <button type="button" id="ai-ask-btn" class="ai-ask-btn" title="Запитати штучний інтелект">✨ ШІ</button>
-            </div>
-        </div>
-
-        <!-- Блок відповіді ШІ -->
-        <div id="ai-answer-box" class="ai-answer-box" aria-live="polite">
-            <div class="ai-answer-header">
-                <span class="ai-answer-badge">✨ Відповідь ШІ (Pizdabol AI)</span>
-                <button type="button" id="ai-close-btn" class="ai-close-btn">Закрити</button>
-            </div>
-            <div id="ai-answer-text" class="ai-answer-text"></div>
+            <button type="button" id="search-clear" class="search-clear">Очистити</button>
         </div>
 
         <!-- Перемикач вкладок -->
@@ -1220,7 +1082,7 @@
         <!-- Контейнер панелей вкладок -->
         <div id="panels-container" style="width: 100%;">
 
-            <!-- Вкладка 1: Війна -->
+            <!-- Вкладка 1: Війна (просто інформація без фото) -->
             <section id="war-panel" class="tab-panel active">
                 <main class="feed">
 
@@ -1410,7 +1272,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
-                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст, додавайте фото чи відео, налаштовуйте ключ ШІ, міняйте елементи місцями або видаляйте їх.</li>
+                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст, додавайте фото чи відео, міняйте елементи місцями або видаляйте їх.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -1426,10 +1288,9 @@
         // --- Database URL з Firebase Realtime Database ---
         const FIREBASE_DB_URL = 'https://lakoostaa-3df5f-default-rtdb.europe-west1.firebasedatabase.app';
 
-        // --- Пароль для відкриття редагування по F12 ---
+        // --- Пароль для відкриття редагування по F12 (можна змінити на свій) ---
         const ADMIN_EDIT_PASSWORD = '1234';
         const CONTENT_STORAGE_KEY = 'pizdabol_ua_content_v1';
-        const AI_KEY_STORAGE_KEY = 'pizdabol_ua_gemini_key_v1';
 
         const panelsContainer = document.getElementById('panels-container');
         const initialPanelsHTML = panelsContainer.innerHTML;
@@ -1442,7 +1303,6 @@
         let pendingNewPostPhotoLabel = '';
         let pendingNewPostVideoSrc = '';
         let pendingNewPostVideoLabel = '';
-        let cachedGeminiApiKey = '';
 
         function getCleanDbUrl() {
             return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
@@ -1452,209 +1312,6 @@
             const statusEl = document.getElementById('editor-status');
             if (statusEl) statusEl.textContent = msg;
         }
-
-        // --- Робота з Gemini API ключем ---
-        async function loadGeminiApiKey() {
-            try {
-                const localKey = localStorage.getItem(AI_KEY_STORAGE_KEY) || '';
-                if (localKey) cachedGeminiApiKey = localKey.trim();
-            } catch (_) {}
-
-            const dbUrl = getCleanDbUrl();
-            if (dbUrl) {
-                try {
-                    const res = await fetch(`${dbUrl}/pizdabol_config/gemini_key.json?t=${Date.now()}`);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (typeof data === 'string' && data.trim()) {
-                            cachedGeminiApiKey = data.trim();
-                            try {
-                                localStorage.setItem(AI_KEY_STORAGE_KEY, cachedGeminiApiKey);
-                            } catch (_) {}
-                        }
-                    }
-                } catch (_) {}
-            }
-
-            const keyInput = document.getElementById('gemini-api-key-input');
-            if (keyInput && cachedGeminiApiKey) {
-                keyInput.value = cachedGeminiApiKey;
-            }
-        }
-
-        async function saveGeminiApiKey(newKey) {
-            const cleaned = (newKey || '').trim();
-            cachedGeminiApiKey = cleaned;
-            try {
-                if (cleaned) {
-                    localStorage.setItem(AI_KEY_STORAGE_KEY, cleaned);
-                } else {
-                    localStorage.removeItem(AI_KEY_STORAGE_KEY);
-                }
-            } catch (_) {}
-
-            const dbUrl = getCleanDbUrl();
-            if (!dbUrl) {
-                return cleaned
-                    ? 'Ключ ШІ збережено локально у цьому браузері.'
-                    : 'Ключ ШІ видалено з цього браузера.';
-            }
-
-            try {
-                const res = await fetch(`${dbUrl}/pizdabol_config/gemini_key.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(cleaned)
-                });
-                if (!res.ok) {
-                    return `Збережено локально, але база повернула помилку (${res.status}).`;
-                }
-                return cleaned
-                    ? 'Ключ ШІ збережено на сайт — тепер ШІ працює для всіх відвідувачів.'
-                    : 'Ключ ШІ видалено із сайту.';
-            } catch (_) {
-                return 'Збережено локально, не вдалося з’єднатися з базою.';
-            }
-        }
-
-        document.getElementById('btn-save-ai-key')?.addEventListener('click', async () => {
-            const val = document.getElementById('gemini-api-key-input')?.value || '';
-            setEditorStatus('Збереження ключа ШІ...');
-            const msg = await saveGeminiApiKey(val);
-            setEditorStatus(msg);
-        });
-
-        document.getElementById('btn-clear-ai-key')?.addEventListener('click', async () => {
-            const input = document.getElementById('gemini-api-key-input');
-            if (input) input.value = '';
-            const msg = await saveGeminiApiKey('');
-            setEditorStatus(msg);
-        });
-
-        // --- Збір тексту всіх публічних вкладок сайту як контексту для ШІ ---
-        function collectSiteContextForAI() {
-            const sections = [
-                { id: 'war-panel', title: 'Вкладка «Війна»' },
-                { id: 'news-panel', title: 'Вкладка «Новини»' },
-                { id: 'ads-panel', title: 'Вкладка «Реклама»' }
-            ];
-
-            return sections.map(({ id, title }) => {
-                const panel = document.getElementById(id);
-                if (!panel) return '';
-                const items = Array.from(panel.querySelectorAll('.searchable-item')).map((el) => {
-                    const clone = el.cloneNode(true);
-                    clone.querySelectorAll('.item-edit-controls').forEach((c) => c.remove());
-                    return clone.textContent.replace(/\s+/g, ' ').trim();
-                }).filter(Boolean);
-
-                return `${title}:
-- ${items.join('
-- ')}`;
-            }).filter(Boolean).join('
-
-');
-        }
-
-        // --- Запит до реального Google Gemini API ---
-        const aiAskBtn = document.getElementById('ai-ask-btn');
-        const aiAnswerBox = document.getElementById('ai-answer-box');
-        const aiAnswerText = document.getElementById('ai-answer-text');
-        const aiCloseBtn = document.getElementById('ai-close-btn');
-
-        function showAiBox(text) {
-            aiAnswerText.textContent = text;
-            aiAnswerBox.classList.add('visible');
-        }
-
-        aiCloseBtn?.addEventListener('click', () => {
-            aiAnswerBox.classList.remove('visible');
-        });
-
-        async function askSiteAI() {
-            const question = searchInput.value.trim();
-            if (!question) {
-                showAiBox('Напиши запитання у пошукову строку зверху і натисни «✨ ШІ» або Enter.');
-                searchInput.focus();
-                return;
-            }
-
-            if (!cachedGeminiApiKey) {
-                await loadGeminiApiKey();
-            }
-
-            if (!cachedGeminiApiKey) {
-                showAiBox('Ключ ШІ ще не підключено. Адмін має натиснути F12 → ввести пароль → вставити безкоштовний Gemini API ключ з aistudio.google.com.');
-                return;
-            }
-
-            aiAskBtn.disabled = true;
-            aiAskBtn.textContent = '⏳ Думаю...';
-            showAiBox('ШІ аналізує запит...');
-
-            const siteContext = collectSiteContextForAI();
-            const systemInstruction =
-                'Ти вбудований штучний інтелект сайту Pizdabol.ua. ' +
-                'Відповідай українською мовою: чітко, по суті, природно і без зайвої води. ' +
-                'Якщо питання стосується подій, персонажів (наприклад ТАРІК, ВНЛВОР, географія, дорозвідка) або контактів реклами із сайту — спирайся на наведений нижче актуальний вміст сайту. ' +
-                'Якщо питання загальне (не про сайт) — просто дай точну й корисну відповідь.
-
-' +
-                'АКТУАЛЬНИЙ ВМІСТ САЙТУ:
-' + siteContext;
-
-            const modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-            let lastError = 'Не вдалося отримати відповідь від ШІ.';
-
-            for (const model of modelsToTry) {
-                try {
-                    const response = await fetch(
-                        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cachedGeminiApiKey)}`,
-                        {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                systemInstruction: {
-                                    parts: [{ text: systemInstruction }]
-                                },
-                                contents: [
-                                    {
-                                        role: 'user',
-                                        parts: [{ text: question }]
-                                    }
-                                ]
-                            })
-                        }
-                    );
-
-                    const data = await response.json();
-                    if (!response.ok) {
-                        lastError = data?.error?.message || `Помилка API (${response.status})`;
-                        continue;
-                    }
-
-                    const answer = data?.candidates?.[0]?.content?.parts
-                        ?.map((p) => p.text || '')
-                        .join('')
-                        .trim();
-
-                    if (answer) {
-                        showAiBox(answer);
-                        aiAskBtn.disabled = false;
-                        aiAskBtn.textContent = '✨ ШІ';
-                        return;
-                    }
-                } catch (err) {
-                    lastError = 'Помилка мережі при зверненні до Gemini API.';
-                }
-            }
-
-            showAiBox(`Помилка: ${lastError}`);
-            aiAskBtn.disabled = false;
-            aiAskBtn.textContent = '✨ ШІ';
-        }
-
-        aiAskBtn?.addEventListener('click', askSiteAI);
 
         // --- Кнопки "↑ Вгору", "↓ Вниз", "🖼 Фото", "🎬 Відео", "🗑 Видалити" ---
         function ensureItemControls() {
@@ -1895,7 +1552,7 @@
             setEditorStatus(`Елемент видалено. ${result.message}`);
         }
 
-        // --- Завантаження збереженого контенту з Firebase ---
+        // --- Завантаження збереженого контенту з Firebase (або localStorage як запасний варіант) ---
         async function loadSharedContent() {
             const dbUrl = getCleanDbUrl();
             if (dbUrl) {
@@ -1933,7 +1590,7 @@
 
             const dbUrl = getCleanDbUrl();
             if (!dbUrl) {
-                return { synced: false, message: 'Збережено локально у браузері.' };
+                return { synced: false, message: 'Збережено локально у браузері (впишіть FIREBASE_DB_URL для всіх відвідувачів).' };
             }
 
             try {
@@ -1951,7 +1608,7 @@
             }
         }
 
-        // --- Поля медіа для нового запису ---
+        // --- Поля медіа для нового запису та перемикання типу елемента ---
         const newPostTypeEl = document.getElementById('new-post-type');
         const newPostMetaEl = document.getElementById('new-post-meta');
         const newPostTextEl = document.getElementById('new-post-text');
@@ -2137,7 +1794,11 @@
             if (pwInput.value === ADMIN_EDIT_PASSWORD) {
                 closePasswordModal();
                 setEditableState(true);
-                setEditorStatus('Редагування увімкнено. Натисніть «Зберегти на сайт» для публікації всім.');
+                setEditorStatus(
+                    getCleanDbUrl()
+                        ? 'Редагування увімкнено. Натисніть «Зберегти на сайт» для публікації всім.'
+                        : 'Редагування увімкнено (заповніть FIREBASE_DB_URL для збереження всім).'
+                );
             } else {
                 pwError.style.display = 'block';
                 pwInput.select();
@@ -2202,8 +1863,7 @@
                 article.className = 'entry-card searchable-item';
 
                 const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/
-/g, '<br>');
+                const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
                 const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
                 const textBlockHtml = safeBody ? `<p>${safeBody}</p>` : '';
 
@@ -2245,8 +1905,7 @@
             clone.querySelector('body')?.classList.remove('edit-mode');
             clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
             clone.querySelector('#editor-toolbar')?.classList.remove('active');
-            const htmlString = '<!DOCTYPE html>
-' + clone.outerHTML;
+            const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
 
             navigator.clipboard?.writeText(htmlString).then(
                 () => setEditorStatus('Повний HTML скопійовано у буфер обміну.'),
@@ -2358,33 +2017,25 @@
 
         renderRocketsBackground();
 
-        // --- Виправлена логіка вікна 18+ ---
+        // --- Логіка вікна 18+ ---
         const ageGate = document.getElementById('age-gate');
         const btnYes = document.getElementById('btn-yes');
         const btnNo = document.getElementById('btn-no');
         const ageError = document.getElementById('age-error');
 
-        function dismissAgeGate() {
-            try {
-                stats.ageYes += 1;
-                saveStats(stats);
-                renderStatsUI();
-            } catch (_) {}
+        btnYes.addEventListener('click', () => {
+            stats.ageYes += 1;
+            saveStats(stats);
+            renderStatsUI();
 
-            if (!ageGate) return;
-            ageGate.style.pointerEvents = 'none';
             ageGate.style.opacity = '0';
-            ageGate.style.visibility = 'hidden';
             setTimeout(() => {
                 ageGate.style.display = 'none';
-                ageGate.remove();
-            }, 250);
-        }
+            }, 300);
+        });
 
-        btnYes?.addEventListener('click', dismissAgeGate);
-
-        btnNo?.addEventListener('click', () => {
-            if (ageError) ageError.style.display = 'block';
+        btnNo.addEventListener('click', () => {
+            ageError.style.display = 'block';
         });
 
         // --- Підрахунок кліків по контактах реклами ---
@@ -2422,7 +2073,7 @@
             });
         }
 
-        // --- Конфігурація основних вкладок ---
+        // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [
             { id: 'war-panel', label: 'Війна' },
             { id: 'news-panel', label: 'Новини' },
@@ -2507,22 +2158,13 @@
 
         searchInput.addEventListener('input', applySearchFilter);
 
-        searchInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                askSiteAI();
-            }
-        });
-
         searchClear.addEventListener('click', () => {
             searchInput.value = '';
-            aiAnswerBox.classList.remove('visible');
             applySearchFilter();
             searchInput.focus();
         });
 
         loadSharedContent();
-        loadGeminiApiKey();
     </script>
 
 </body>

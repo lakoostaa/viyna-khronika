@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ВІЙНА — Інформація та Pizdabol.ua</title>
+    <title>Pizdabol.ua — Інформація та новини</title>
     <style>
         * {
             margin: 0;
@@ -149,7 +149,7 @@
             z-index: 1;
         }
 
-        /* Верхнє віконце "Війна" */
+        /* Верхнє віконце "Pizdabol.ua" */
         .top-box {
             background-color: #18181c;
             border: 2px solid #dc2626;
@@ -162,8 +162,7 @@
         .top-box h1 {
             font-size: 22px;
             font-weight: 800;
-            letter-spacing: 3px;
-            text-transform: uppercase;
+            letter-spacing: 2px;
             color: #ffffff;
         }
 
@@ -514,9 +513,9 @@
 
     <!-- Основний контент сайту -->
     <div class="container">
-        <!-- Верхнє віконце "Війна" -->
+        <!-- Верхнє віконце "Pizdabol.ua" -->
         <header class="top-box">
-            <h1>Війна</h1>
+            <h1>Pizdabol.ua</h1>
         </header>
 
         <!-- Пошукова строка -->
@@ -526,8 +525,8 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Пошук по вкладках, інформації та Pizdabol.ua..."
-                aria-label="Пошук по вкладках, інформації та Pizdabol.ua"
+                placeholder="Пошук по вкладках, інформації та новинах..."
+                aria-label="Пошук по вкладках, інформації та новинах"
             >
             <button type="button" id="search-clear" class="search-clear">Очистити</button>
         </div>
@@ -606,14 +605,14 @@
                 </main>
             </section>
 
-            <!-- Вкладка 2: Pizdabol.ua -->
-            <section id="pizdabol-panel" class="tab-panel">
+            <!-- Вкладка 2: Новини -->
+            <section id="news-panel" class="tab-panel">
                 <main class="feed">
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
                             <span class="time-badge">01.12.2026 • 11:00</span>
-                            <span class="tag">Pizdabol.ua</span>
+                            <span class="tag">Новини</span>
                         </div>
                         <h2 class="entry-title">Напрямок географії та навантаження</h2>
                         <div class="entry-content">
@@ -626,7 +625,7 @@
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
                             <span class="time-badge">01.12.2026 • 10:50</span>
-                            <span class="tag">Pizdabol.ua</span>
+                            <span class="tag">Новини</span>
                         </div>
                         <h2 class="entry-title">Статус розвідки після втручання ТАРІКА</h2>
                         <div class="entry-content">
@@ -636,8 +635,8 @@
                         </div>
                     </article>
 
-                    <div id="pizdabol-empty" class="empty-search" style="display: none;">
-                        За вашим запитом у розділі «Pizdabol.ua» нічого не знайдено.
+                    <div id="news-empty" class="empty-search" style="display: none;">
+                        За вашим запитом у розділі «Новини» нічого не знайдено.
                     </div>
 
                 </main>
@@ -651,7 +650,7 @@
                         Розділ керування сторінкою. Формат підготовлений для швидкого додавання нових вкладок та оновлення текстових матеріалів.
                     </p>
                     <ul class="admin-list">
-                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна» та «Pizdabol.ua».</li>
+                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна» та «Новини».</li>
                         <li><strong>Нові вкладки:</strong> додаються у масив <code>MAIN_TABS_CONFIG</code> у скрипті без зміни верстки.</li>
                         <li><strong>Доступ 18+:</strong> активується при кожному завантаженні сторінки.</li>
                     </ul>
@@ -718,7 +717,7 @@
         // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [
             { id: 'war-panel', label: 'Війна' },
-            { id: 'pizdabol-panel', label: 'Pizdabol.ua' }
+            { id: 'news-panel', label: 'Новини' }
         ];
 
         const navTabsEl = document.getElementById('nav-tabs');
@@ -771,7 +770,7 @@
             const query = searchInput.value.trim().toLowerCase();
             searchClear.classList.toggle('visible', query.length > 0);
 
-            ['war-panel', 'pizdabol-panel'].forEach((panelId) => {
+            ['war-panel', 'news-panel'].forEach((panelId) => {
                 const panel = document.getElementById(panelId);
                 if (!panel) return;
                 const items = panel.querySelectorAll('.searchable-item');
@@ -784,7 +783,7 @@
                     if (matches) visibleCount++;
                 });
 
-                const emptyEl = document.getElementById(panelId === 'war-panel' ? 'war-empty' : 'pizdabol-empty');
+                const emptyEl = document.getElementById(panelId === 'war-panel' ? 'war-empty' : 'news-empty');
                 if (emptyEl) {
                     emptyEl.style.display = (query && visibleCount === 0) ? 'block' : 'none';
                 }

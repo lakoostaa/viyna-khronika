@@ -867,7 +867,7 @@
             </div>
             <div class="editor-btns">
                 <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати</button>
-                <button type="button" id="btn-save-content" class="ed-btn">Зберегти зміни</button>
+                <button type="button" id="btn-save-content" class="ed-btn">Зберегти на сайт</button>
                 <button type="button" id="btn-copy-html" class="ed-btn">Скопіювати HTML</button>
                 <button type="button" id="btn-reset-content" class="ed-btn">Скинути правки</button>
             </div>
@@ -1084,20 +1084,19 @@
     </div>
 
     <script>
+        // --- Database URL з Firebase Realtime Database ---
+        const FIREBASE_DB_URL = 'https://lakoostaa-3df5f-default-rtdb.europe-west1.firebasedatabase.app';
+
         // --- Пароль для відкриття редагування по F12 (можна змінити на свій) ---
         const ADMIN_EDIT_PASSWORD = '1234';
         const CONTENT_STORAGE_KEY = 'pizdabol_ua_content_v1';
 
-        // --- Збереження та відновлення відредагованого контенту ---
         const panelsContainer = document.getElementById('panels-container');
         const initialPanelsHTML = panelsContainer.innerHTML;
 
-        try {
-            const savedPanelsHTML = localStorage.getItem(CONTENT_STORAGE_KEY);
-            if (savedPanelsHTML) {
-                panelsContainer.innerHTML = savedPanelsHTML;
-            }
-        } catch (_) {}
+        function getCleanDbUrl() {
+            return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+        }
 
         function setEditableState(enabled) {
             document.body.classList.toggle('edit-mode', enabled);
@@ -1113,6 +1112,62 @@
         function setEditorStatus(msg) {
             const statusEl = document.getElementById('editor-status');
             if (statusEl) statusEl.textContent = msg;
+        }
+
+        // --- Завантаження збереженого контенту з Firebase (або localStorage як запасний варіант) ---
+        async function loadSharedContent() {
+            const dbUrl = getCleanDbUrl();
+            if (dbUrl) {
+                try {
+                    const res = await fetch(`${dbUrl}/pizdabol_content.json?t=${Date.now()}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (typeof data === 'string' && data.trim()) {
+                            panelsContainer.innerHTML = data;
+                            bindAdClickListeners();
+                            applySearchFilter();
+                            if (document.body.classList.contains('edit-mode')) {
+                                setEditableState(true);
+                            }
+                            return;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            try {
+                const savedPanelsHTML = localStorage.getItem(CONTENT_STORAGE_KEY);
+                if (savedPanelsHTML) {
+                    panelsContainer.innerHTML = savedPanelsHTML;
+                    bindAdClickListeners();
+                    applySearchFilter();
+                }
+            } catch (_) {}
+        }
+
+        async function saveSharedContent(htmlString) {
+            try {
+                localStorage.setItem(CONTENT_STORAGE_KEY, htmlString);
+            } catch (_) {}
+
+            const dbUrl = getCleanDbUrl();
+            if (!dbUrl) {
+                return { synced: false, message: 'Збережено локально у браузері (впишіть FIREBASE_DB_URL для всіх відвідувачів).' };
+            }
+
+            try {
+                const res = await fetch(`${dbUrl}/pizdabol_content.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(htmlString)
+                });
+                if (!res.ok) {
+                    return { synced: false, message: `Збережено локально, але база повернула помилку (${res.status}).` };
+                }
+                return { synced: true, message: 'Збережено на сайт — зміни видно всім відвідувачам.' };
+            } catch (_) {
+                return { synced: false, message: 'Збережено локально, не вдалося з’єднатися з базою.' };
+            }
         }
 
         // --- Перемикання полів під тип елемента (картка / статус-плашка) ---
@@ -1165,7 +1220,11 @@
             if (pwInput.value === ADMIN_EDIT_PASSWORD) {
                 closePasswordModal();
                 setEditableState(true);
-                setEditorStatus('Редагування увімкнено.');
+                setEditorStatus(
+                    getCleanDbUrl()
+                        ? 'Редагування увімкнено. Натисніть «Зберегти на сайт» для публікації всім.'
+                        : 'Редагування увімкнено (заповніть FIREBASE_DB_URL для збереження всім).'
+                );
             } else {
                 pwError.style.display = 'block';
                 pwInput.select();
@@ -1186,16 +1245,13 @@
             setEditableState(false);
         });
 
-        document.getElementById('btn-save-content')?.addEventListener('click', () => {
-            try {
-                localStorage.setItem(CONTENT_STORAGE_KEY, panelsContainer.innerHTML);
-                setEditorStatus('Зміни збережено у браузері.');
-            } catch (_) {
-                setEditorStatus('Не вдалося зберегти у браузері.');
-            }
+        document.getElementById('btn-save-content')?.addEventListener('click', async () => {
+            setEditorStatus('Збереження...');
+            const result = await saveSharedContent(panelsContainer.innerHTML);
+            setEditorStatus(result.message);
         });
 
-        document.getElementById('btn-add-post')?.addEventListener('click', () => {
+        document.getElementById('btn-add-post')?.addEventListener('click', async () => {
             const postType = newPostTypeEl?.value || 'card';
             const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
             const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
@@ -1253,10 +1309,8 @@
 
             setEditableState(true);
             newPostTextEl.value = '';
-            try {
-                localStorage.setItem(CONTENT_STORAGE_KEY, panelsContainer.innerHTML);
-            } catch (_) {}
-            setEditorStatus(postType === 'alert' ? 'Статус-плашку додано.' : 'Новий запис додано.');
+            const result = await saveSharedContent(panelsContainer.innerHTML);
+            setEditorStatus(postType === 'alert' ? `Статус-плашку додано. ${result.message}` : `Новий запис додано. ${result.message}`);
         });
 
         document.getElementById('btn-copy-html')?.addEventListener('click', () => {
@@ -1272,7 +1326,7 @@
             );
         });
 
-        document.getElementById('btn-reset-content')?.addEventListener('click', () => {
+        document.getElementById('btn-reset-content')?.addEventListener('click', async () => {
             try {
                 localStorage.removeItem(CONTENT_STORAGE_KEY);
             } catch (_) {}
@@ -1280,7 +1334,8 @@
             setEditableState(true);
             bindAdClickListeners();
             applySearchFilter();
-            setEditorStatus('Початковий текст відновлено.');
+            const result = await saveSharedContent(panelsContainer.innerHTML);
+            setEditorStatus(`Початковий текст відновлено. ${result.message}`);
         });
 
         // --- Лічильник активності (localStorage) ---
@@ -1521,6 +1576,8 @@
             applySearchFilter();
             searchInput.focus();
         });
+
+        loadSharedContent();
     </script>
 
 </body>

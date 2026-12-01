@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ВІЙНА — Інформація та новини</title>
+    <title>ВІЙНА — Інформація та Pizdabol.ua</title>
     <style>
         * {
             margin: 0;
@@ -18,7 +18,7 @@
             display: flex;
             justify-content: center;
             min-height: 100vh;
-            padding: 40px 16px 80px;
+            padding: 40px 16px 96px;
             line-height: 1.65;
             background-image: radial-gradient(circle at 50% 0%, #2a1215 0%, #0e0e11 45%);
             position: relative;
@@ -227,7 +227,7 @@
             background: #3f3f46;
         }
 
-        /* Перемикач вкладок (адаптивний під багато вкладок) */
+        /* Перемикач основних вкладок (адаптивний під багато вкладок) */
         .nav-tabs {
             width: 100%;
             display: flex;
@@ -262,6 +262,39 @@
             background: #dc2626;
             color: #ffffff;
             box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
+        }
+
+        /* Маленька вкладка "Для адміна" з краю екрана */
+        .admin-edge-tab {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            z-index: 50;
+            background: rgba(24, 24, 28, 0.94);
+            color: #d4d4d8;
+            border: 1px solid rgba(220, 38, 38, 0.55);
+            border-radius: 8px;
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .admin-edge-tab:hover {
+            color: #ffffff;
+            border-color: #ef4444;
+            background: rgba(127, 29, 29, 0.45);
+            transform: translateY(-1px);
+        }
+
+        .admin-edge-tab.active {
+            background: #dc2626;
+            color: #ffffff;
+            border-color: #f87171;
+            box-shadow: 0 0 16px rgba(220, 38, 38, 0.55);
         }
 
         .tab-panel {
@@ -474,6 +507,11 @@
         </div>
     </div>
 
+    <!-- Маленька вкладка "Для адміна" з краю екрана -->
+    <button type="button" id="admin-edge-tab" class="admin-edge-tab" data-tab="admin-panel" title="Відкрити вкладку Для адміна">
+        Для адміна
+    </button>
+
     <!-- Основний контент сайту -->
     <div class="container">
         <!-- Верхнє віконце "Війна" -->
@@ -488,8 +526,8 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Пошук по вкладках, інформації та новинах..."
-                aria-label="Пошук по вкладках, інформації та новинах"
+                placeholder="Пошук по вкладках, інформації та Pizdabol.ua..."
+                aria-label="Пошук по вкладках, інформації та Pizdabol.ua"
             >
             <button type="button" id="search-clear" class="search-clear">Очистити</button>
         </div>
@@ -568,14 +606,14 @@
                 </main>
             </section>
 
-            <!-- Вкладка 2: Новини -->
-            <section id="news-panel" class="tab-panel">
+            <!-- Вкладка 2: Pizdabol.ua -->
+            <section id="pizdabol-panel" class="tab-panel">
                 <main class="feed">
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
                             <span class="time-badge">01.12.2026 • 11:00</span>
-                            <span class="tag">Новини</span>
+                            <span class="tag">Pizdabol.ua</span>
                         </div>
                         <h2 class="entry-title">Напрямок географії та навантаження</h2>
                         <div class="entry-content">
@@ -588,7 +626,7 @@
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
                             <span class="time-badge">01.12.2026 • 10:50</span>
-                            <span class="tag">Новини</span>
+                            <span class="tag">Pizdabol.ua</span>
                         </div>
                         <h2 class="entry-title">Статус розвідки після втручання ТАРІКА</h2>
                         <div class="entry-content">
@@ -598,8 +636,8 @@
                         </div>
                     </article>
 
-                    <div id="news-empty" class="empty-search" style="display: none;">
-                        За вашим запитом у розділі «Новини» нічого не знайдено.
+                    <div id="pizdabol-empty" class="empty-search" style="display: none;">
+                        За вашим запитом у розділі «Pizdabol.ua» нічого не знайдено.
                     </div>
 
                 </main>
@@ -613,8 +651,8 @@
                         Розділ керування сторінкою. Формат підготовлений для швидкого додавання нових вкладок та оновлення текстових матеріалів.
                     </p>
                     <ul class="admin-list">
-                        <li><strong>Пошук:</strong> фільтрує картки у поточній вкладці та підсвічує збіги в навігації.</li>
-                        <li><strong>Нові вкладки:</strong> додаються у масив <code>TABS_CONFIG</code> у скрипті без зміни верстки.</li>
+                        <li><strong>Пошук:</strong> фільтрує картки у розділах «Війна» та «Pizdabol.ua».</li>
+                        <li><strong>Нові вкладки:</strong> додаються у масив <code>MAIN_TABS_CONFIG</code> у скрипті без зміни верстки.</li>
                         <li><strong>Доступ 18+:</strong> активується при кожному завантаженні сторінки.</li>
                     </ul>
                 </div>
@@ -677,29 +715,31 @@
             ageError.style.display = 'block';
         });
 
-        // --- Конфігурація вкладок (легко розширювати новими вкладками) ---
-        const TABS_CONFIG = [
+        // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
+        const MAIN_TABS_CONFIG = [
             { id: 'war-panel', label: 'Війна' },
-            { id: 'news-panel', label: 'Новини' },
-            { id: 'admin-panel', label: 'Для адміна' }
+            { id: 'pizdabol-panel', label: 'Pizdabol.ua' }
         ];
 
         const navTabsEl = document.getElementById('nav-tabs');
-        let activeTabId = TABS_CONFIG[0].id;
+        const adminEdgeTab = document.getElementById('admin-edge-tab');
+        let activeTabId = MAIN_TABS_CONFIG[0].id;
 
-        function renderTabs() {
+        function selectTab(tabId) {
+            activeTabId = tabId;
+            updateActiveTabUI();
+            applySearchFilter();
+        }
+
+        function renderMainTabs() {
             navTabsEl.innerHTML = '';
-            TABS_CONFIG.forEach((tab) => {
+            MAIN_TABS_CONFIG.forEach((tab) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'nav-tab' + (tab.id === activeTabId ? ' active' : '');
                 btn.textContent = tab.label;
                 btn.dataset.tab = tab.id;
-                btn.addEventListener('click', () => {
-                    activeTabId = tab.id;
-                    updateActiveTabUI();
-                    applySearchFilter();
-                });
+                btn.addEventListener('click', () => selectTab(tab.id));
                 navTabsEl.appendChild(btn);
             });
         }
@@ -708,12 +748,19 @@
             document.querySelectorAll('.nav-tab').forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.tab === activeTabId);
             });
+            if (adminEdgeTab) {
+                adminEdgeTab.classList.toggle('active', activeTabId === 'admin-panel');
+            }
             document.querySelectorAll('.tab-panel').forEach((panel) => {
                 panel.classList.toggle('active', panel.id === activeTabId);
             });
         }
 
-        renderTabs();
+        if (adminEdgeTab) {
+            adminEdgeTab.addEventListener('click', () => selectTab('admin-panel'));
+        }
+
+        renderMainTabs();
         updateActiveTabUI();
 
         // --- Пошукова строка ---
@@ -724,7 +771,7 @@
             const query = searchInput.value.trim().toLowerCase();
             searchClear.classList.toggle('visible', query.length > 0);
 
-            ['war-panel', 'news-panel'].forEach((panelId) => {
+            ['war-panel', 'pizdabol-panel'].forEach((panelId) => {
                 const panel = document.getElementById(panelId);
                 if (!panel) return;
                 const items = panel.querySelectorAll('.searchable-item');
@@ -737,7 +784,7 @@
                     if (matches) visibleCount++;
                 });
 
-                const emptyEl = document.getElementById(panelId === 'war-panel' ? 'war-empty' : 'news-empty');
+                const emptyEl = document.getElementById(panelId === 'war-panel' ? 'war-empty' : 'pizdabol-empty');
                 if (emptyEl) {
                     emptyEl.style.display = (query && visibleCount === 0) ? 'block' : 'none';
                 }

@@ -403,6 +403,10 @@
         }
 
         .phone-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
             background: rgba(220, 38, 38, 0.14);
             border: 1px solid rgba(248, 113, 113, 0.5);
             color: #ffffff;
@@ -412,6 +416,18 @@
             padding: 8px 14px;
             border-radius: 10px;
             letter-spacing: 1px;
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        }
+
+        .phone-pill:hover {
+            background: rgba(220, 38, 38, 0.28);
+            border-color: #ef4444;
+            transform: translateY(-1px);
+            box-shadow: 0 0 16px rgba(220, 38, 38, 0.35);
+        }
+
+        .phone-pill:active {
+            transform: scale(0.98);
         }
 
         /* Плашка "Поки дорозвідка" з червоною підсвіткою */
@@ -676,8 +692,25 @@
                                 Для замовлення реклами звертайтеся за номерами:
                             </p>
                             <div class="phone-numbers">
-                                <span class="phone-pill">838 995</span>
-                                <span class="phone-pill">838 547</span>
+                                <a
+                                    href="https://t.me/lakoostaa"
+                                    class="phone-pill"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Написати в Telegram (@lakoostaa)"
+                                >
+                                    838 995
+                                </a>
+
+                                <a
+                                    href="https://t.me/Iluha_martswg"
+                                    class="phone-pill"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Написати в Telegram (@Iluha_martswg)"
+                                >
+                                    838 547
+                                </a>
                             </div>
                         </div>
                     </article>

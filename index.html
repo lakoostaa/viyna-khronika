@@ -295,6 +295,10 @@
             border-color: #ef4444;
         }
 
+        .editor-meta-field.hidden-field {
+            display: none;
+        }
+
         .editor-textarea {
             grid-column: 1 / -1;
             min-height: 76px;
@@ -847,18 +851,22 @@
                 <button type="button" id="btn-exit-edit" class="ed-btn">Вимкнути режим</button>
             </div>
             <p class="editor-hint">
-                Клікніть по будь-якому тексту чи заголовку картки, щоб змінити його, або додайте новий запис нижче.
+                Клікніть по будь-якому тексту чи заголовку картки, щоб змінити його, або додайте новий запис чи статус-плашку нижче.
             </p>
             <div class="editor-add-box">
-                <select id="new-post-panel" class="editor-field" aria-label="Розділ нового запису">
+                <select id="new-post-type" class="editor-field" aria-label="Тип нового елемента">
+                    <option value="card">Тип: Звичайна картка</option>
+                    <option value="alert">Тип: Статус-плашка (як на скріні)</option>
+                </select>
+                <select id="new-post-panel" class="editor-field" aria-label="Розділ нового елемента">
                     <option value="war-panel">Вкладка: Війна</option>
                     <option value="news-panel">Вкладка: Новини</option>
                 </select>
-                <input type="text" id="new-post-meta" class="editor-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
-                <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст нового запису..."></textarea>
+                <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
+                <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст запису або статус-плашки (наприклад: 10:50 — Поки дорозвідка)"></textarea>
             </div>
             <div class="editor-btns">
-                <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати запис</button>
+                <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати</button>
                 <button type="button" id="btn-save-content" class="ed-btn">Зберегти зміни</button>
                 <button type="button" id="btn-copy-html" class="ed-btn">Скопіювати HTML</button>
                 <button type="button" id="btn-reset-content" class="ed-btn">Скинути правки</button>
@@ -1063,7 +1071,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
-                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст прямо на сторінці.</li>
+                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст або додавайте статус-плашки прямо на сторінці.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -1106,6 +1114,23 @@
             const statusEl = document.getElementById('editor-status');
             if (statusEl) statusEl.textContent = msg;
         }
+
+        // --- Перемикання полів під тип елемента (картка / статус-плашка) ---
+        const newPostTypeEl = document.getElementById('new-post-type');
+        const newPostMetaEl = document.getElementById('new-post-meta');
+        const newPostTextEl = document.getElementById('new-post-text');
+
+        function syncEditorFieldsByType() {
+            if (!newPostTypeEl || !newPostMetaEl || !newPostTextEl) return;
+            const isAlert = newPostTypeEl.value === 'alert';
+            newPostMetaEl.classList.toggle('hidden-field', isAlert);
+            newPostTextEl.placeholder = isAlert
+                ? 'Текст статус-плашки (наприклад: 10:50 — Поки дорозвідка)'
+                : 'Текст нового запису...';
+        }
+
+        newPostTypeEl?.addEventListener('change', syncEditorFieldsByType);
+        syncEditorFieldsByType();
 
         // --- Модальне вікно пароля ---
         const pwGate = document.getElementById('pw-gate');
@@ -1171,12 +1196,13 @@
         });
 
         document.getElementById('btn-add-post')?.addEventListener('click', () => {
+            const postType = newPostTypeEl?.value || 'card';
             const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
-            const metaText = (document.getElementById('new-post-meta')?.value || '').trim() || 'Оновлення';
-            const bodyText = (document.getElementById('new-post-text')?.value || '').trim();
+            const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
+            const bodyText = (newPostTextEl?.value || '').trim();
 
             if (!bodyText) {
-                setEditorStatus('Введіть текст нового запису.');
+                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст нового запису.');
                 return;
             }
 
@@ -1184,35 +1210,53 @@
             const emptyEl = document.getElementById(targetPanelId === 'war-panel' ? 'war-empty' : 'news-empty');
             if (!feed) return;
 
-            const article = document.createElement('article');
-            article.className = 'entry-card searchable-item';
+            if (postType === 'alert') {
+                const normalizedAlertText = bodyText.includes('🚨') ? bodyText : `${bodyText} 🚨`;
+                const safeAlertText = normalizedAlertText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-            const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-            const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
+                const alertEl = document.createElement('div');
+                alertEl.className = 'status-alert searchable-item';
+                alertEl.innerHTML = `
+                    <span class="pulse-dot"></span>
+                    <span data-editable="true">${safeAlertText}</span>
+                `;
 
-            article.innerHTML = `
-                <div class="entry-meta">
-                    <span class="time-badge" data-editable="true">${safeMeta}</span>
-                    <span class="tag" data-editable="true">${tagLabel}</span>
-                </div>
-                <div class="entry-content" data-editable="true">
-                    <p>${safeBody}</p>
-                </div>
-            `;
-
-            if (emptyEl) {
-                feed.insertBefore(article, emptyEl);
+                if (emptyEl) {
+                    feed.insertBefore(alertEl, emptyEl);
+                } else {
+                    feed.appendChild(alertEl);
+                }
             } else {
-                feed.appendChild(article);
+                const article = document.createElement('article');
+                article.className = 'entry-card searchable-item';
+
+                const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+                const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
+
+                article.innerHTML = `
+                    <div class="entry-meta">
+                        <span class="time-badge" data-editable="true">${safeMeta}</span>
+                        <span class="tag" data-editable="true">${tagLabel}</span>
+                    </div>
+                    <div class="entry-content" data-editable="true">
+                        <p>${safeBody}</p>
+                    </div>
+                `;
+
+                if (emptyEl) {
+                    feed.insertBefore(article, emptyEl);
+                } else {
+                    feed.appendChild(article);
+                }
             }
 
             setEditableState(true);
-            document.getElementById('new-post-text').value = '';
+            newPostTextEl.value = '';
             try {
                 localStorage.setItem(CONTENT_STORAGE_KEY, panelsContainer.innerHTML);
             } catch (_) {}
-            setEditorStatus('Новий запис додано.');
+            setEditorStatus(postType === 'alert' ? 'Статус-плашку додано.' : 'Новий запис додано.');
         });
 
         document.getElementById('btn-copy-html')?.addEventListener('click', () => {

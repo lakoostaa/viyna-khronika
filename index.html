@@ -306,6 +306,47 @@
             font-family: inherit;
         }
 
+        .editor-photo-box {
+            grid-column: 1 / -1;
+            background: #121216;
+            border: 1px dashed #3f3f46;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .editor-photo-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .editor-photo-preview-wrap {
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .editor-photo-preview-wrap.has-photo {
+            display: flex;
+        }
+
+        .editor-photo-preview {
+            width: 72px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #3f3f46;
+        }
+
+        .editor-photo-caption {
+            font-size: 12.5px;
+            color: #d4d4d8;
+        }
+
         .editor-btns {
             display: flex;
             flex-wrap: wrap;
@@ -342,6 +383,55 @@
             font-size: 13px;
             color: #86efac;
             min-height: 18px;
+        }
+
+        /* Кнопки керування кожним елементом у режимі редагування */
+        .item-edit-controls {
+            display: none;
+            gap: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        body.edit-mode .item-edit-controls {
+            display: inline-flex;
+        }
+
+        .status-alert .item-edit-controls {
+            margin-left: auto;
+        }
+
+        .item-ctrl-btn {
+            background: rgba(24, 24, 28, 0.92);
+            color: #f4f4f5;
+            border: 1px solid #3f3f46;
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .item-ctrl-btn:hover {
+            background: #3f3f46;
+            border-color: #71717a;
+        }
+
+        .item-ctrl-btn.danger:hover {
+            background: rgba(220, 38, 38, 0.35);
+            border-color: #ef4444;
+            color: #fecaca;
+        }
+
+        .card-photo {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-top: 12px;
+            border: 1px solid #27272a;
         }
 
         body.edit-mode [data-editable="true"] {
@@ -555,6 +645,13 @@
             font-size: 13px;
         }
 
+        .entry-meta-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
         .time-badge {
             color: #a1a1aa;
             font-family: monospace;
@@ -655,6 +752,7 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
+            flex-wrap: wrap;
             background: linear-gradient(90deg, rgba(127, 29, 29, 0.35), rgba(185, 28, 28, 0.28), rgba(127, 29, 29, 0.35));
             border: 1px solid rgba(248, 113, 113, 0.65);
             color: #fecaca;
@@ -851,7 +949,7 @@
                 <button type="button" id="btn-exit-edit" class="ed-btn">Вимкнути режим</button>
             </div>
             <p class="editor-hint">
-                Клікніть по будь-якому тексту чи заголовку картки, щоб змінити його, або додайте новий запис чи статус-плашку нижче.
+                Клікніть по тексту картки чи плашки, щоб змінити його, або скористайтеся кнопками «↑ Вгору», «↓ Вниз», «🖼 Фото» та «🗑 Видалити» біля кожного елемента.
             </p>
             <div class="editor-add-box">
                 <select id="new-post-type" class="editor-field" aria-label="Тип нового елемента">
@@ -864,6 +962,18 @@
                 </select>
                 <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
                 <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст запису або статус-плашки (наприклад: 10:50 — Поки дорозвідка)"></textarea>
+
+                <div id="editor-photo-box" class="editor-photo-box">
+                    <div class="editor-photo-row">
+                        <input type="file" id="new-post-photo-file" class="editor-field" accept="image/*" style="max-width: 260px;">
+                        <input type="text" id="new-post-photo-url" class="editor-field" placeholder="Або вставте посилання на фото (https://...)" style="flex: 1; min-width: 190px;">
+                        <button type="button" id="btn-clear-new-photo" class="ed-btn">Прибрати фото</button>
+                    </div>
+                    <div id="new-post-photo-preview-wrap" class="editor-photo-preview-wrap">
+                        <img id="new-post-photo-preview" class="editor-photo-preview" alt="Попередній перегляд фото">
+                        <span id="new-post-photo-name" class="editor-photo-caption">Фото обрано</span>
+                    </div>
+                </div>
             </div>
             <div class="editor-btns">
                 <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати</button>
@@ -873,6 +983,9 @@
             </div>
             <div id="editor-status" class="editor-status"></div>
         </div>
+
+        <!-- Прихований інпут для додавання/заміни фото в існуючій картці -->
+        <input type="file" id="card-photo-picker" accept="image/*" style="display: none;">
 
         <!-- Пошукова строка -->
         <div class="search-bar">
@@ -899,8 +1012,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">01.12.2026 • 10:43</span>
-                            <span class="tag" data-editable="true">Інформація №1</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">01.12.2026 • 10:43</span>
+                                <span class="tag" data-editable="true">Інформація №1</span>
+                            </div>
                         </div>
                         <div class="entry-content" data-editable="true">
                             <p>
@@ -917,8 +1032,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">01.12.2026 • 10:49</span>
-                            <span class="tag" data-editable="true">Інформація №2</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">01.12.2026 • 10:49</span>
+                                <span class="tag" data-editable="true">Інформація №2</span>
+                            </div>
                         </div>
                         <div class="entry-content" data-editable="true">
                             <p>
@@ -938,8 +1055,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
-                            <span class="tag" data-editable="true">Інформація №3</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
+                                <span class="tag" data-editable="true">Інформація №3</span>
+                            </div>
                         </div>
                         <div class="entry-content" data-editable="true">
                             <p>
@@ -967,8 +1086,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
-                            <span class="tag" data-editable="true">Новини</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">01.12.2026 • 11:00</span>
+                                <span class="tag" data-editable="true">Новини</span>
+                            </div>
                         </div>
                         <h2 class="entry-title" data-editable="true">Напрямок географії та навантаження</h2>
                         <div class="entry-content" data-editable="true">
@@ -980,8 +1101,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">01.12.2026 • 10:50</span>
-                            <span class="tag" data-editable="true">Новини</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">01.12.2026 • 10:50</span>
+                                <span class="tag" data-editable="true">Новини</span>
+                            </div>
                         </div>
                         <h2 class="entry-title" data-editable="true">Статус розвідки після втручання ТАРІКА</h2>
                         <div class="entry-content" data-editable="true">
@@ -1004,8 +1127,10 @@
 
                     <article class="entry-card searchable-item">
                         <div class="entry-meta">
-                            <span class="time-badge" data-editable="true">Контакти</span>
-                            <span class="tag" data-editable="true">Реклама</span>
+                            <div class="entry-meta-left">
+                                <span class="time-badge" data-editable="true">Контакти</span>
+                                <span class="tag" data-editable="true">Реклама</span>
+                            </div>
                         </div>
                         <h2 class="entry-title" data-editable="true">Замовлення реклами</h2>
                         <div class="entry-content">
@@ -1071,7 +1196,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
-                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст або додавайте статус-плашки прямо на сторінці.</li>
+                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст, додавайте фото, міняйте елементи місцями або видаляйте їх.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -1093,13 +1218,85 @@
 
         const panelsContainer = document.getElementById('panels-container');
         const initialPanelsHTML = panelsContainer.innerHTML;
+        const cardPhotoPicker = document.getElementById('card-photo-picker');
+
+        let pendingPhotoCard = null;
+        let pendingNewPostPhotoSrc = '';
+        let pendingNewPostPhotoLabel = '';
 
         function getCleanDbUrl() {
             return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
         }
 
+        function setEditorStatus(msg) {
+            const statusEl = document.getElementById('editor-status');
+            if (statusEl) statusEl.textContent = msg;
+        }
+
+        // --- Кнопки "↑ Вгору", "↓ Вниз", "🖼 Фото", "🗑 Видалити" на кожній картці та плашці ---
+        function ensureItemControls() {
+            document.querySelectorAll('#panels-container .feed > .entry-card, #panels-container .feed > .status-alert').forEach((item) => {
+                const isCard = item.classList.contains('entry-card');
+                let ctrl = item.querySelector(':scope > .item-edit-controls');
+
+                if (!ctrl) {
+                    ctrl = document.createElement('div');
+                    ctrl.className = 'item-edit-controls';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'item-ctrl-btn';
+                    upBtn.textContent = '↑ Вгору';
+                    upBtn.title = 'Перемістити вище';
+                    upBtn.addEventListener('click', () => moveFeedItem(item, -1));
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'item-ctrl-btn';
+                    downBtn.textContent = '↓ Вниз';
+                    downBtn.title = 'Перемістити нижче';
+                    downBtn.addEventListener('click', () => moveFeedItem(item, 1));
+
+                    ctrl.appendChild(upBtn);
+                    ctrl.appendChild(downBtn);
+
+                    if (isCard) {
+                        const photoBtn = document.createElement('button');
+                        photoBtn.type = 'button';
+                        photoBtn.className = 'item-ctrl-btn';
+                        photoBtn.textContent = '🖼 Фото';
+                        photoBtn.title = 'Додати або замінити фото в картці';
+                        photoBtn.addEventListener('click', () => triggerCardPhotoUpload(item));
+                        ctrl.appendChild(photoBtn);
+                    }
+
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'item-ctrl-btn danger';
+                    delBtn.textContent = '🗑 Видалити';
+                    delBtn.title = 'Видалити елемент';
+                    delBtn.addEventListener('click', () => deleteFeedItem(item));
+                    ctrl.appendChild(delBtn);
+
+                    if (isCard) {
+                        const meta = item.querySelector(':scope > .entry-meta');
+                        if (meta) {
+                            meta.appendChild(ctrl);
+                        } else {
+                            item.prepend(ctrl);
+                        }
+                    } else {
+                        item.appendChild(ctrl);
+                    }
+                }
+            });
+        }
+
         function setEditableState(enabled) {
             document.body.classList.toggle('edit-mode', enabled);
+            if (enabled) {
+                ensureItemControls();
+            }
             document.querySelectorAll('[data-editable="true"]').forEach((el) => {
                 el.contentEditable = enabled ? 'true' : 'false';
             });
@@ -1109,9 +1306,83 @@
             }
         }
 
-        function setEditorStatus(msg) {
-            const statusEl = document.getElementById('editor-status');
-            if (statusEl) statusEl.textContent = msg;
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => reject(new Error('Не вдалося прочитати файл'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function applyPhotoToCard(card, src) {
+            if (!card || !src) return;
+            let contentBox = card.querySelector(':scope > .entry-content');
+            if (!contentBox) {
+                contentBox = document.createElement('div');
+                contentBox.className = 'entry-content';
+                card.appendChild(contentBox);
+            }
+            let img = contentBox.querySelector('img.card-photo');
+            if (!img) {
+                img = document.createElement('img');
+                img.className = 'card-photo';
+                img.alt = 'Фото до запису';
+                contentBox.appendChild(img);
+            }
+            img.src = src;
+        }
+
+        function triggerCardPhotoUpload(card) {
+            pendingPhotoCard = card;
+            cardPhotoPicker.value = '';
+            cardPhotoPicker.click();
+        }
+
+        cardPhotoPicker.addEventListener('change', async () => {
+            const file = cardPhotoPicker.files && cardPhotoPicker.files[0];
+            const targetCard = pendingPhotoCard;
+            pendingPhotoCard = null;
+            if (!file || !targetCard) return;
+
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                applyPhotoToCard(targetCard, dataUrl);
+                const result = await saveSharedContent(panelsContainer.innerHTML);
+                setEditorStatus(`Фото додано до картки. ${result.message}`);
+            } catch (_) {
+                setEditorStatus('Не вдалося завантажити фото.');
+            }
+        });
+
+        async function moveFeedItem(item, direction) {
+            const feed = item.parentElement;
+            if (!feed) return;
+            const movableItems = Array.from(feed.children).filter(
+                (el) => el.classList.contains('entry-card') || el.classList.contains('status-alert')
+            );
+            const idx = movableItems.indexOf(item);
+            const targetIdx = idx + direction;
+            if (idx === -1 || targetIdx < 0 || targetIdx >= movableItems.length) {
+                setEditorStatus(direction < 0 ? 'Елемент уже найвище.' : 'Елемент уже найнижче.');
+                return;
+            }
+
+            if (direction < 0) {
+                feed.insertBefore(item, movableItems[targetIdx]);
+            } else {
+                const afterNode = movableItems[targetIdx].nextSibling;
+                feed.insertBefore(item, afterNode);
+            }
+
+            const result = await saveSharedContent(panelsContainer.innerHTML);
+            setEditorStatus(`Порядок оновлено. ${result.message}`);
+        }
+
+        async function deleteFeedItem(item) {
+            item.remove();
+            const result = await saveSharedContent(panelsContainer.innerHTML);
+            setEditorStatus(`Елемент видалено. ${result.message}`);
         }
 
         // --- Завантаження збереженого контенту з Firebase (або localStorage як запасний варіант) ---
@@ -1170,15 +1441,77 @@
             }
         }
 
-        // --- Перемикання полів під тип елемента (картка / статус-плашка) ---
+        // --- Поля фото для нового запису та перемикання типу елемента ---
         const newPostTypeEl = document.getElementById('new-post-type');
         const newPostMetaEl = document.getElementById('new-post-meta');
         const newPostTextEl = document.getElementById('new-post-text');
+        const newPostPhotoBoxEl = document.getElementById('editor-photo-box');
+        const newPostPhotoFileEl = document.getElementById('new-post-photo-file');
+        const newPostPhotoUrlEl = document.getElementById('new-post-photo-url');
+        const newPostPhotoPreviewWrapEl = document.getElementById('new-post-photo-preview-wrap');
+        const newPostPhotoPreviewEl = document.getElementById('new-post-photo-preview');
+        const newPostPhotoNameEl = document.getElementById('new-post-photo-name');
+
+        function updateNewPostPhotoPreview(src, label) {
+            if (!newPostPhotoPreviewWrapEl || !newPostPhotoPreviewEl || !newPostPhotoNameEl) return;
+            if (src) {
+                newPostPhotoPreviewEl.src = src;
+                newPostPhotoNameEl.textContent = label || 'Фото обрано';
+                newPostPhotoPreviewWrapEl.classList.add('has-photo');
+            } else {
+                newPostPhotoPreviewEl.removeAttribute('src');
+                newPostPhotoNameEl.textContent = '';
+                newPostPhotoPreviewWrapEl.classList.remove('has-photo');
+            }
+        }
+
+        function resetNewPostPhotoInputs() {
+            pendingNewPostPhotoSrc = '';
+            pendingNewPostPhotoLabel = '';
+            if (newPostPhotoFileEl) newPostPhotoFileEl.value = '';
+            if (newPostPhotoUrlEl) newPostPhotoUrlEl.value = '';
+            updateNewPostPhotoPreview('', '');
+        }
+
+        newPostPhotoFileEl?.addEventListener('change', async () => {
+            const file = newPostPhotoFileEl.files && newPostPhotoFileEl.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                pendingNewPostPhotoSrc = dataUrl;
+                pendingNewPostPhotoLabel = `Файл: ${file.name}`;
+                if (newPostPhotoUrlEl) newPostPhotoUrlEl.value = '';
+                updateNewPostPhotoPreview(pendingNewPostPhotoSrc, pendingNewPostPhotoLabel);
+            } catch (_) {
+                setEditorStatus('Не вдалося прочитати вибране фото.');
+            }
+        });
+
+        newPostPhotoUrlEl?.addEventListener('input', () => {
+            const url = newPostPhotoUrlEl.value.trim();
+            if (url) {
+                pendingNewPostPhotoSrc = url;
+                pendingNewPostPhotoLabel = 'За посиланням';
+                if (newPostPhotoFileEl) newPostPhotoFileEl.value = '';
+                updateNewPostPhotoPreview(url, pendingNewPostPhotoLabel);
+            } else if (!newPostPhotoFileEl?.files?.length) {
+                pendingNewPostPhotoSrc = '';
+                pendingNewPostPhotoLabel = '';
+                updateNewPostPhotoPreview('', '');
+            }
+        });
+
+        document.getElementById('btn-clear-new-photo')?.addEventListener('click', () => {
+            resetNewPostPhotoInputs();
+        });
 
         function syncEditorFieldsByType() {
             if (!newPostTypeEl || !newPostMetaEl || !newPostTextEl) return;
             const isAlert = newPostTypeEl.value === 'alert';
             newPostMetaEl.classList.toggle('hidden-field', isAlert);
+            if (newPostPhotoBoxEl) {
+                newPostPhotoBoxEl.style.display = isAlert ? 'none' : 'flex';
+            }
             newPostTextEl.placeholder = isAlert
                 ? 'Текст статус-плашки (наприклад: 10:50 — Поки дорозвідка)'
                 : 'Текст нового запису...';
@@ -1256,9 +1589,10 @@
             const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
             const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
             const bodyText = (newPostTextEl?.value || '').trim();
+            const photoSrc = pendingNewPostPhotoSrc || (newPostPhotoUrlEl?.value || '').trim();
 
-            if (!bodyText) {
-                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст нового запису.');
+            if (!bodyText && !(postType === 'card' && photoSrc)) {
+                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст або додайте фото.');
                 return;
             }
 
@@ -1289,16 +1623,23 @@
                 const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
                 const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
+                const textBlockHtml = safeBody ? `<p>${safeBody}</p>` : '';
 
                 article.innerHTML = `
                     <div class="entry-meta">
-                        <span class="time-badge" data-editable="true">${safeMeta}</span>
-                        <span class="tag" data-editable="true">${tagLabel}</span>
+                        <div class="entry-meta-left">
+                            <span class="time-badge" data-editable="true">${safeMeta}</span>
+                            <span class="tag" data-editable="true">${tagLabel}</span>
+                        </div>
                     </div>
                     <div class="entry-content" data-editable="true">
-                        <p>${safeBody}</p>
+                        ${textBlockHtml}
                     </div>
                 `;
+
+                if (photoSrc) {
+                    applyPhotoToCard(article, photoSrc);
+                }
 
                 if (emptyEl) {
                     feed.insertBefore(article, emptyEl);
@@ -1309,6 +1650,7 @@
 
             setEditableState(true);
             newPostTextEl.value = '';
+            resetNewPostPhotoInputs();
             const result = await saveSharedContent(panelsContainer.innerHTML);
             setEditorStatus(postType === 'alert' ? `Статус-плашку додано. ${result.message}` : `Новий запис додано. ${result.message}`);
         });

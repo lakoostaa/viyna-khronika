@@ -306,7 +306,7 @@
             font-family: inherit;
         }
 
-        .editor-photo-box {
+        .editor-media-box {
             grid-column: 1 / -1;
             background: #121216;
             border: 1px dashed #3f3f46;
@@ -314,27 +314,40 @@
             padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
-        .editor-photo-row {
+        .editor-media-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .editor-media-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #e4e4e7;
+        }
+
+        .editor-media-row {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
             align-items: center;
         }
 
-        .editor-photo-preview-wrap {
+        .editor-media-preview-wrap {
             display: none;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
-        .editor-photo-preview-wrap.has-photo {
+        .editor-media-preview-wrap.has-media {
             display: flex;
         }
 
-        .editor-photo-preview {
+        .editor-media-preview-img {
             width: 72px;
             height: 54px;
             object-fit: cover;
@@ -342,7 +355,15 @@
             border: 1px solid #3f3f46;
         }
 
-        .editor-photo-caption {
+        .editor-media-preview-video {
+            width: 120px;
+            max-height: 72px;
+            border-radius: 8px;
+            border: 1px solid #3f3f46;
+            background: #09090b;
+        }
+
+        .editor-media-caption {
             font-size: 12.5px;
             color: #d4d4d8;
         }
@@ -432,6 +453,35 @@
             border-radius: 10px;
             margin-top: 12px;
             border: 1px solid #27272a;
+        }
+
+        .card-video {
+            display: block;
+            width: 100%;
+            max-height: 420px;
+            border-radius: 10px;
+            margin-top: 12px;
+            border: 1px solid #27272a;
+            background: #09090b;
+        }
+
+        .card-video-embed {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            margin-top: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #27272a;
+            background: #09090b;
+        }
+
+        .card-video-embed iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
         }
 
         body.edit-mode [data-editable="true"] {
@@ -949,7 +999,7 @@
                 <button type="button" id="btn-exit-edit" class="ed-btn">Вимкнути режим</button>
             </div>
             <p class="editor-hint">
-                Клікніть по тексту картки чи плашки, щоб змінити його, або скористайтеся кнопками «↑ Вгору», «↓ Вниз», «🖼 Фото» та «🗑 Видалити» біля кожного елемента.
+                Клікніть по тексту картки чи плашки, щоб змінити його, або скористайтеся кнопками «↑ Вгору», «↓ Вниз», «🖼 Фото», «🎬 Відео» та «🗑 Видалити» біля кожного елемента.
             </p>
             <div class="editor-add-box">
                 <select id="new-post-type" class="editor-field" aria-label="Тип нового елемента">
@@ -963,15 +1013,31 @@
                 <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
                 <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст запису або статус-плашки (наприклад: 10:50 — Поки дорозвідка)"></textarea>
 
-                <div id="editor-photo-box" class="editor-photo-box">
-                    <div class="editor-photo-row">
-                        <input type="file" id="new-post-photo-file" class="editor-field" accept="image/*" style="max-width: 260px;">
-                        <input type="text" id="new-post-photo-url" class="editor-field" placeholder="Або вставте посилання на фото (https://...)" style="flex: 1; min-width: 190px;">
-                        <button type="button" id="btn-clear-new-photo" class="ed-btn">Прибрати фото</button>
+                <div id="editor-media-box" class="editor-media-box">
+                    <div class="editor-media-group">
+                        <span class="editor-media-label">Фото до картки</span>
+                        <div class="editor-media-row">
+                            <input type="file" id="new-post-photo-file" class="editor-field" accept="image/*" style="max-width: 260px;">
+                            <input type="text" id="new-post-photo-url" class="editor-field" placeholder="Або посилання на фото (https://...)" style="flex: 1; min-width: 190px;">
+                            <button type="button" id="btn-clear-new-photo" class="ed-btn">Прибрати фото</button>
+                        </div>
+                        <div id="new-post-photo-preview-wrap" class="editor-media-preview-wrap">
+                            <img id="new-post-photo-preview" class="editor-media-preview-img" alt="Попередній перегляд фото">
+                            <span id="new-post-photo-name" class="editor-media-caption">Фото обрано</span>
+                        </div>
                     </div>
-                    <div id="new-post-photo-preview-wrap" class="editor-photo-preview-wrap">
-                        <img id="new-post-photo-preview" class="editor-photo-preview" alt="Попередній перегляд фото">
-                        <span id="new-post-photo-name" class="editor-photo-caption">Фото обрано</span>
+
+                    <div class="editor-media-group">
+                        <span class="editor-media-label">Відео до картки (файл, YouTube або пряме посилання)</span>
+                        <div class="editor-media-row">
+                            <input type="file" id="new-post-video-file" class="editor-field" accept="video/*" style="max-width: 260px;">
+                            <input type="text" id="new-post-video-url" class="editor-field" placeholder="Або посилання на YouTube / .mp4 / .webm" style="flex: 1; min-width: 190px;">
+                            <button type="button" id="btn-clear-new-video" class="ed-btn">Прибрати відео</button>
+                        </div>
+                        <div id="new-post-video-preview-wrap" class="editor-media-preview-wrap">
+                            <video id="new-post-video-preview" class="editor-media-preview-video" muted controls></video>
+                            <span id="new-post-video-name" class="editor-media-caption">Відео обрано</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -984,8 +1050,9 @@
             <div id="editor-status" class="editor-status"></div>
         </div>
 
-        <!-- Прихований інпут для додавання/заміни фото в існуючій картці -->
+        <!-- Приховані інпути для додавання/заміни фото або відео в існуючій картці -->
         <input type="file" id="card-photo-picker" accept="image/*" style="display: none;">
+        <input type="file" id="card-video-picker" accept="video/*" style="display: none;">
 
         <!-- Пошукова строка -->
         <div class="search-bar">
@@ -1196,7 +1263,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
-                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст, додавайте фото, міняйте елементи місцями або видаляйте їх.</li>
+                        <li><strong>Редагування по F12:</strong> натисніть <code>F12</code> (або <code>Ctrl + Shift + E</code>), введіть пароль і редагуйте текст, додавайте фото чи відео, міняйте елементи місцями або видаляйте їх.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -1219,10 +1286,14 @@
         const panelsContainer = document.getElementById('panels-container');
         const initialPanelsHTML = panelsContainer.innerHTML;
         const cardPhotoPicker = document.getElementById('card-photo-picker');
+        const cardVideoPicker = document.getElementById('card-video-picker');
 
         let pendingPhotoCard = null;
+        let pendingVideoCard = null;
         let pendingNewPostPhotoSrc = '';
         let pendingNewPostPhotoLabel = '';
+        let pendingNewPostVideoSrc = '';
+        let pendingNewPostVideoLabel = '';
 
         function getCleanDbUrl() {
             return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
@@ -1233,7 +1304,7 @@
             if (statusEl) statusEl.textContent = msg;
         }
 
-        // --- Кнопки "↑ Вгору", "↓ Вниз", "🖼 Фото", "🗑 Видалити" на кожній картці та плашці ---
+        // --- Кнопки "↑ Вгору", "↓ Вниз", "🖼 Фото", "🎬 Відео", "🗑 Видалити" ---
         function ensureItemControls() {
             document.querySelectorAll('#panels-container .feed > .entry-card, #panels-container .feed > .status-alert').forEach((item) => {
                 const isCard = item.classList.contains('entry-card');
@@ -1268,6 +1339,14 @@
                         photoBtn.title = 'Додати або замінити фото в картці';
                         photoBtn.addEventListener('click', () => triggerCardPhotoUpload(item));
                         ctrl.appendChild(photoBtn);
+
+                        const videoBtn = document.createElement('button');
+                        videoBtn.type = 'button';
+                        videoBtn.className = 'item-ctrl-btn';
+                        videoBtn.textContent = '🎬 Відео';
+                        videoBtn.title = 'Додати або замінити відео в картці';
+                        videoBtn.addEventListener('click', () => triggerCardVideoUpload(item));
+                        ctrl.appendChild(videoBtn);
                     }
 
                     const delBtn = document.createElement('button');
@@ -1315,14 +1394,30 @@
             });
         }
 
-        function applyPhotoToCard(card, src) {
-            if (!card || !src) return;
+        function getYouTubeEmbedUrl(rawUrl) {
+            if (!rawUrl) return '';
+            const trimmed = rawUrl.trim();
+            const match = trimmed.match(
+                /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+            );
+            if (!match) return '';
+            return `https://www.youtube.com/embed/${match[1]}`;
+        }
+
+        function getOrCreateCardContentBox(card) {
             let contentBox = card.querySelector(':scope > .entry-content');
             if (!contentBox) {
                 contentBox = document.createElement('div');
                 contentBox.className = 'entry-content';
+                contentBox.setAttribute('data-editable', 'true');
                 card.appendChild(contentBox);
             }
+            return contentBox;
+        }
+
+        function applyPhotoToCard(card, src) {
+            if (!card || !src) return;
+            const contentBox = getOrCreateCardContentBox(card);
             let img = contentBox.querySelector('img.card-photo');
             if (!img) {
                 img = document.createElement('img');
@@ -1333,10 +1428,57 @@
             img.src = src;
         }
 
+        function buildVideoNode(src) {
+            const embedUrl = getYouTubeEmbedUrl(src);
+            if (embedUrl) {
+                const wrap = document.createElement('div');
+                wrap.className = 'card-video-embed';
+                const iframe = document.createElement('iframe');
+                iframe.src = embedUrl;
+                iframe.title = 'Відеоплеєр';
+                iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                iframe.allowFullscreen = true;
+                wrap.appendChild(iframe);
+                return wrap;
+            }
+
+            const video = document.createElement('video');
+            video.className = 'card-video';
+            video.src = src;
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = 'metadata';
+            return video;
+        }
+
+        function applyVideoToCard(card, src) {
+            if (!card || !src) return;
+            const contentBox = getOrCreateCardContentBox(card);
+            contentBox.querySelectorAll('.card-video, .card-video-embed').forEach((el) => el.remove());
+            contentBox.appendChild(buildVideoNode(src));
+        }
+
         function triggerCardPhotoUpload(card) {
             pendingPhotoCard = card;
             cardPhotoPicker.value = '';
             cardPhotoPicker.click();
+        }
+
+        function triggerCardVideoUpload(card) {
+            const urlInput = prompt('Вставте посилання на відео (YouTube / .mp4 / .webm) або натисніть Скасувати, щоб обрати файл з пристрою:');
+            if (urlInput !== null) {
+                const trimmedUrl = urlInput.trim();
+                if (trimmedUrl) {
+                    applyVideoToCard(card, trimmedUrl);
+                    saveSharedContent(panelsContainer.innerHTML).then((result) => {
+                        setEditorStatus(`Відео додано до картки. ${result.message}`);
+                    });
+                    return;
+                }
+            }
+            pendingVideoCard = card;
+            cardVideoPicker.value = '';
+            cardVideoPicker.click();
         }
 
         cardPhotoPicker.addEventListener('change', async () => {
@@ -1352,6 +1494,22 @@
                 setEditorStatus(`Фото додано до картки. ${result.message}`);
             } catch (_) {
                 setEditorStatus('Не вдалося завантажити фото.');
+            }
+        });
+
+        cardVideoPicker.addEventListener('change', async () => {
+            const file = cardVideoPicker.files && cardVideoPicker.files[0];
+            const targetCard = pendingVideoCard;
+            pendingVideoCard = null;
+            if (!file || !targetCard) return;
+
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                applyVideoToCard(targetCard, dataUrl);
+                const result = await saveSharedContent(panelsContainer.innerHTML);
+                setEditorStatus(`Відео додано до картки. ${result.message}`);
+            } catch (_) {
+                setEditorStatus('Не вдалося завантажити відео.');
             }
         });
 
@@ -1441,36 +1599,70 @@
             }
         }
 
-        // --- Поля фото для нового запису та перемикання типу елемента ---
+        // --- Поля медіа для нового запису та перемикання типу елемента ---
         const newPostTypeEl = document.getElementById('new-post-type');
         const newPostMetaEl = document.getElementById('new-post-meta');
         const newPostTextEl = document.getElementById('new-post-text');
-        const newPostPhotoBoxEl = document.getElementById('editor-photo-box');
+        const newPostMediaBoxEl = document.getElementById('editor-media-box');
+
         const newPostPhotoFileEl = document.getElementById('new-post-photo-file');
         const newPostPhotoUrlEl = document.getElementById('new-post-photo-url');
         const newPostPhotoPreviewWrapEl = document.getElementById('new-post-photo-preview-wrap');
         const newPostPhotoPreviewEl = document.getElementById('new-post-photo-preview');
         const newPostPhotoNameEl = document.getElementById('new-post-photo-name');
 
+        const newPostVideoFileEl = document.getElementById('new-post-video-file');
+        const newPostVideoUrlEl = document.getElementById('new-post-video-url');
+        const newPostVideoPreviewWrapEl = document.getElementById('new-post-video-preview-wrap');
+        const newPostVideoPreviewEl = document.getElementById('new-post-video-preview');
+        const newPostVideoNameEl = document.getElementById('new-post-video-name');
+
         function updateNewPostPhotoPreview(src, label) {
             if (!newPostPhotoPreviewWrapEl || !newPostPhotoPreviewEl || !newPostPhotoNameEl) return;
             if (src) {
                 newPostPhotoPreviewEl.src = src;
                 newPostPhotoNameEl.textContent = label || 'Фото обрано';
-                newPostPhotoPreviewWrapEl.classList.add('has-photo');
+                newPostPhotoPreviewWrapEl.classList.add('has-media');
             } else {
                 newPostPhotoPreviewEl.removeAttribute('src');
                 newPostPhotoNameEl.textContent = '';
-                newPostPhotoPreviewWrapEl.classList.remove('has-photo');
+                newPostPhotoPreviewWrapEl.classList.remove('has-media');
             }
         }
 
-        function resetNewPostPhotoInputs() {
+        function updateNewPostVideoPreview(src, label) {
+            if (!newPostVideoPreviewWrapEl || !newPostVideoPreviewEl || !newPostVideoNameEl) return;
+            const embedUrl = getYouTubeEmbedUrl(src);
+            if (src && !embedUrl) {
+                newPostVideoPreviewEl.style.display = '';
+                newPostVideoPreviewEl.src = src;
+                newPostVideoNameEl.textContent = label || 'Відео обрано';
+                newPostVideoPreviewWrapEl.classList.add('has-media');
+            } else if (src && embedUrl) {
+                newPostVideoPreviewEl.style.display = 'none';
+                newPostVideoPreviewEl.removeAttribute('src');
+                newPostVideoNameEl.textContent = label || 'YouTube відео обрано';
+                newPostVideoPreviewWrapEl.classList.add('has-media');
+            } else {
+                newPostVideoPreviewEl.style.display = '';
+                newPostVideoPreviewEl.removeAttribute('src');
+                newPostVideoNameEl.textContent = '';
+                newPostVideoPreviewWrapEl.classList.remove('has-media');
+            }
+        }
+
+        function resetNewPostMediaInputs() {
             pendingNewPostPhotoSrc = '';
             pendingNewPostPhotoLabel = '';
             if (newPostPhotoFileEl) newPostPhotoFileEl.value = '';
             if (newPostPhotoUrlEl) newPostPhotoUrlEl.value = '';
             updateNewPostPhotoPreview('', '');
+
+            pendingNewPostVideoSrc = '';
+            pendingNewPostVideoLabel = '';
+            if (newPostVideoFileEl) newPostVideoFileEl.value = '';
+            if (newPostVideoUrlEl) newPostVideoUrlEl.value = '';
+            updateNewPostVideoPreview('', '');
         }
 
         newPostPhotoFileEl?.addEventListener('change', async () => {
@@ -1502,15 +1694,55 @@
         });
 
         document.getElementById('btn-clear-new-photo')?.addEventListener('click', () => {
-            resetNewPostPhotoInputs();
+            pendingNewPostPhotoSrc = '';
+            pendingNewPostPhotoLabel = '';
+            if (newPostPhotoFileEl) newPostPhotoFileEl.value = '';
+            if (newPostPhotoUrlEl) newPostPhotoUrlEl.value = '';
+            updateNewPostPhotoPreview('', '');
+        });
+
+        newPostVideoFileEl?.addEventListener('change', async () => {
+            const file = newPostVideoFileEl.files && newPostVideoFileEl.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await readFileAsDataUrl(file);
+                pendingNewPostVideoSrc = dataUrl;
+                pendingNewPostVideoLabel = `Відеофайл: ${file.name}`;
+                if (newPostVideoUrlEl) newPostVideoUrlEl.value = '';
+                updateNewPostVideoPreview(pendingNewPostVideoSrc, pendingNewPostVideoLabel);
+            } catch (_) {
+                setEditorStatus('Не вдалося прочитати вибране відео.');
+            }
+        });
+
+        newPostVideoUrlEl?.addEventListener('input', () => {
+            const url = newPostVideoUrlEl.value.trim();
+            if (url) {
+                pendingNewPostVideoSrc = url;
+                pendingNewPostVideoLabel = getYouTubeEmbedUrl(url) ? 'YouTube посилання' : 'Відео за посиланням';
+                if (newPostVideoFileEl) newPostVideoFileEl.value = '';
+                updateNewPostVideoPreview(url, pendingNewPostVideoLabel);
+            } else if (!newPostVideoFileEl?.files?.length) {
+                pendingNewPostVideoSrc = '';
+                pendingNewPostVideoLabel = '';
+                updateNewPostVideoPreview('', '');
+            }
+        });
+
+        document.getElementById('btn-clear-new-video')?.addEventListener('click', () => {
+            pendingNewPostVideoSrc = '';
+            pendingNewPostVideoLabel = '';
+            if (newPostVideoFileEl) newPostVideoFileEl.value = '';
+            if (newPostVideoUrlEl) newPostVideoUrlEl.value = '';
+            updateNewPostVideoPreview('', '');
         });
 
         function syncEditorFieldsByType() {
             if (!newPostTypeEl || !newPostMetaEl || !newPostTextEl) return;
             const isAlert = newPostTypeEl.value === 'alert';
             newPostMetaEl.classList.toggle('hidden-field', isAlert);
-            if (newPostPhotoBoxEl) {
-                newPostPhotoBoxEl.style.display = isAlert ? 'none' : 'flex';
+            if (newPostMediaBoxEl) {
+                newPostMediaBoxEl.style.display = isAlert ? 'none' : 'flex';
             }
             newPostTextEl.placeholder = isAlert
                 ? 'Текст статус-плашки (наприклад: 10:50 — Поки дорозвідка)'
@@ -1590,9 +1822,10 @@
             const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
             const bodyText = (newPostTextEl?.value || '').trim();
             const photoSrc = pendingNewPostPhotoSrc || (newPostPhotoUrlEl?.value || '').trim();
+            const videoSrc = pendingNewPostVideoSrc || (newPostVideoUrlEl?.value || '').trim();
 
-            if (!bodyText && !(postType === 'card' && photoSrc)) {
-                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст або додайте фото.');
+            if (!bodyText && !(postType === 'card' && (photoSrc || videoSrc))) {
+                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст або додайте фото чи відео.');
                 return;
             }
 
@@ -1640,6 +1873,9 @@
                 if (photoSrc) {
                     applyPhotoToCard(article, photoSrc);
                 }
+                if (videoSrc) {
+                    applyVideoToCard(article, videoSrc);
+                }
 
                 if (emptyEl) {
                     feed.insertBefore(article, emptyEl);
@@ -1650,7 +1886,7 @@
 
             setEditableState(true);
             newPostTextEl.value = '';
-            resetNewPostPhotoInputs();
+            resetNewPostMediaInputs();
             const result = await saveSharedContent(panelsContainer.innerHTML);
             setEditorStatus(postType === 'alert' ? `Статус-плашку додано. ${result.message}` : `Новий запис додано. ${result.message}`);
         });

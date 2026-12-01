@@ -61,7 +61,7 @@
             justify-content: center;
             z-index: 9999;
             padding: 20px;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
         }
 
         .age-modal {
@@ -1069,8 +1069,8 @@
             <h2>Підтвердження віку</h2>
             <p>Матеріали цієї сторінки містять опис цифрових баталій. Вам вже виповнилося 18 років?</p>
             <div class="age-buttons">
-                <button id="btn-yes" class="btn-confirm">Так, мені є 18</button>
-                <button id="btn-no" class="btn-deny">Ні</button>
+                <button type="button" id="btn-yes" class="btn-confirm">Так, мені є 18</button>
+                <button type="button" id="btn-no" class="btn-deny">Ні</button>
             </div>
             <p id="age-error" class="age-error-msg">Доступ заборонено. Повертайтеся, коли підростете.</p>
         </div>
@@ -2358,25 +2358,33 @@
 
         renderRocketsBackground();
 
-        // --- Логіка вікна 18+ ---
+        // --- Виправлена логіка вікна 18+ ---
         const ageGate = document.getElementById('age-gate');
         const btnYes = document.getElementById('btn-yes');
         const btnNo = document.getElementById('btn-no');
         const ageError = document.getElementById('age-error');
 
-        btnYes.addEventListener('click', () => {
-            stats.ageYes += 1;
-            saveStats(stats);
-            renderStatsUI();
+        function dismissAgeGate() {
+            try {
+                stats.ageYes += 1;
+                saveStats(stats);
+                renderStatsUI();
+            } catch (_) {}
 
+            if (!ageGate) return;
+            ageGate.style.pointerEvents = 'none';
             ageGate.style.opacity = '0';
+            ageGate.style.visibility = 'hidden';
             setTimeout(() => {
                 ageGate.style.display = 'none';
-            }, 300);
-        });
+                ageGate.remove();
+            }, 250);
+        }
 
-        btnNo.addEventListener('click', () => {
-            ageError.style.display = 'block';
+        btnYes?.addEventListener('click', dismissAgeGate);
+
+        btnNo?.addEventListener('click', () => {
+            if (ageError) ageError.style.display = 'block';
         });
 
         // --- Підрахунок кліків по контактах реклами ---

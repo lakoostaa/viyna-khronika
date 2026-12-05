@@ -49,7 +49,104 @@
             filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.25));
         }
 
-        /* --- Модальне вікно пароля (F12 або кнопка в адмінці) --- */
+        /* --- Вікно перевірки віку 18+ --- */
+        .age-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 12, 0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+            transition: opacity 0.3s ease;
+        }
+
+        .age-modal {
+            background: #18181c;
+            border: 1px solid #3f1d21;
+            border-radius: 16px;
+            padding: 32px 28px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(220, 38, 38, 0.15);
+        }
+
+        .age-badge {
+            display: inline-block;
+            background: #dc2626;
+            color: #fff;
+            font-weight: 800;
+            font-size: 20px;
+            padding: 8px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+
+        .age-modal h2 {
+            font-size: 22px;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        .age-modal p {
+            font-size: 15px;
+            color: #a1a1aa;
+            margin-bottom: 24px;
+        }
+
+        .age-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .age-buttons button {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+
+        .age-buttons button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-confirm {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .btn-confirm:hover {
+            background-color: #b91c1c;
+        }
+
+        .btn-deny {
+            background-color: #27272a;
+            color: #d4d4d8;
+        }
+
+        .btn-deny:hover {
+            background-color: #3f3f46;
+        }
+
+        .age-error-msg {
+            display: none;
+            margin-top: 16px !important;
+            margin-bottom: 0 !important;
+            color: #f87171 !important;
+            font-size: 14px !important;
+            font-weight: 500;
+        }
+
+        /* --- Модальне вікно пароля по F12 --- */
         .pw-overlay {
             position: fixed;
             inset: 0;
@@ -94,9 +191,9 @@
             background: #111115;
             border: 1px solid #3f3f46;
             border-radius: 10px;
-            padding: 12px 14px;
+            padding: 10px 12px;
             color: #ffffff;
-            font-size: 16px;
+            font-size: 15px;
             outline: none;
             margin-bottom: 12px;
         }
@@ -112,10 +209,10 @@
 
         .pw-btn {
             flex: 1;
-            padding: 12px 14px;
+            padding: 10px 14px;
             border: none;
             border-radius: 9px;
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
         }
@@ -174,7 +271,7 @@
             color: #fca5a5;
             border: 1px solid rgba(248, 113, 113, 0.5);
             border-radius: 8px;
-            padding: 5px 10px;
+            padding: 4px 10px;
             font-size: 12.5px;
             font-weight: 700;
         }
@@ -196,9 +293,9 @@
             background: #111115;
             border: 1px solid #27272a;
             border-radius: 8px;
-            padding: 10px 12px;
+            padding: 9px 11px;
             color: #ffffff;
-            font-size: 15px;
+            font-size: 13.5px;
             outline: none;
             width: 100%;
         }
@@ -211,13 +308,9 @@
             display: none;
         }
 
-        .editor-full-field {
-            grid-column: 1 / -1;
-        }
-
         .editor-textarea {
             grid-column: 1 / -1;
-            min-height: 84px;
+            min-height: 76px;
             resize: vertical;
             font-family: inherit;
         }
@@ -240,7 +333,7 @@
         }
 
         .editor-media-label {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             color: #e4e4e7;
         }
@@ -295,8 +388,8 @@
             color: #ffffff;
             border: 1px solid #3f3f46;
             border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13.5px;
+            padding: 8px 12px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.2s ease, border-color 0.2s ease;
@@ -343,8 +436,8 @@
             color: #f4f4f5;
             border: 1px solid #3f3f46;
             border-radius: 7px;
-            padding: 6px 9px;
-            font-size: 12px;
+            padding: 4px 8px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -501,7 +594,7 @@
             background: #3f3f46;
         }
 
-        /* Перемикач основних вкладок */
+        /* Перемикач основних вкладок (адаптивний під багато вкладок) */
         .nav-tabs {
             width: 100%;
             display: flex;
@@ -548,8 +641,8 @@
             color: #d4d4d8;
             border: 1px solid rgba(220, 38, 38, 0.55);
             border-radius: 8px;
-            padding: 8px 13px;
-            font-size: 12px;
+            padding: 6px 11px;
+            font-size: 11.5px;
             font-weight: 600;
             letter-spacing: 0.2px;
             cursor: pointer;
@@ -788,86 +881,6 @@
             margin-bottom: 16px;
         }
 
-        /* Віконце для входу в редагування з телефону у вкладці "Для адміна" */
-        .admin-edit-box {
-            background: linear-gradient(135deg, rgba(127, 29, 29, 0.24), rgba(24, 24, 28, 0.95));
-            border: 1px solid rgba(239, 68, 68, 0.6);
-            border-radius: 12px;
-            padding: 16px;
-            margin-bottom: 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .admin-edit-box-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .admin-edit-box-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .admin-edit-box-desc {
-            font-size: 13.5px;
-            color: #d4d4d8;
-        }
-
-        .admin-edit-form {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .admin-edit-pass-input {
-            flex: 1;
-            min-width: 160px;
-            background: #111115;
-            border: 1px solid #3f3f46;
-            border-radius: 10px;
-            padding: 11px 14px;
-            color: #ffffff;
-            font-size: 16px;
-            outline: none;
-        }
-
-        .admin-edit-pass-input:focus {
-            border-color: #ef4444;
-        }
-
-        .btn-admin-edit-open {
-            background: #dc2626;
-            color: #ffffff;
-            border: 1px solid #ef4444;
-            border-radius: 10px;
-            padding: 11px 18px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
-            transition: background-color 0.2s ease, transform 0.15s ease;
-        }
-
-        .btn-admin-edit-open:hover {
-            background: #b91c1c;
-        }
-
-        .btn-admin-edit-open:active {
-            transform: scale(0.98);
-        }
-
-        .admin-edit-error {
-            color: #f87171;
-            font-size: 13px;
-            display: none;
-        }
-
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -933,15 +946,83 @@
             background: rgba(220, 38, 38, 0.22);
             border-color: #ef4444;
         }
+        /* --- Кнопка "Редагувати" у вкладці Для адміна --- */
+        .admin-edit-box {
+            display: none;
+            width: 100%;
+            background-color: rgba(22, 22, 26, 0.95);
+            border: 1px solid rgba(220, 38, 38, 0.65);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
 
-        @media (max-width: 560px) {
+        .admin-edit-box.visible {
+            display: block;
+        }
+
+        .admin-edit-open-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 12px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .admin-edit-open-btn:hover {
+            background: #b91c1c;
+        }
+
+        .admin-edit-open-btn:active {
+            transform: scale(0.98);
+        }
+
+        .admin-edit-open-btn.is-on {
+            background: #166534;
+        }
+
+        /* --- Зручність на телефоні --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 24px 12px 96px;
+            }
+
             .editor-add-box {
                 grid-template-columns: 1fr;
             }
-            .entry-card {
-                padding: 18px;
+
+            .editor-media-row .editor-field {
+                max-width: 100% !important;
+                flex: 1 1 100% !important;
+                min-width: 0 !important;
             }
-            .admin-card {
+
+            .editor-field,
+            .pw-input {
+                font-size: 16px;
+            }
+
+            .ed-btn {
+                padding: 11px 14px;
+                font-size: 14px;
+            }
+
+            .item-ctrl-btn {
+                padding: 8px 10px;
+                font-size: 13px;
+            }
+
+            .item-edit-controls {
+                width: 100%;
+            }
+
+            .entry-card {
                 padding: 18px;
             }
         }
@@ -952,19 +1033,33 @@
     <!-- Фоновий шар зі смайликами ракет -->
     <div id="rockets-bg" class="rockets-bg" aria-hidden="true"></div>
 
-    <!-- Модальне вікно пароля при натисканні F12 або кнопки Редагувати -->
+    <!-- Модальне вікно перевірки віку 18+ -->
+    <div id="age-gate" class="age-overlay">
+        <div class="age-modal">
+            <div class="age-badge">18+</div>
+            <h2>Підтвердження віку</h2>
+            <p>Матеріали цієї сторінки містять опис цифрових баталій. Вам вже виповнилося 18 років?</p>
+            <div class="age-buttons">
+                <button id="btn-yes" class="btn-confirm">Так, мені є 18</button>
+                <button id="btn-no" class="btn-deny">Ні</button>
+            </div>
+            <p id="age-error" class="age-error-msg">Доступ заборонено. Повертайтеся, коли підростете.</p>
+        </div>
+    </div>
+
+    <!-- Модальне вікно пароля при натисканні F12 -->
     <div id="pw-gate" class="pw-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
         <div class="pw-modal">
             <h3 id="pw-title">Вхід до редагування</h3>
-            <p>Введіть пароль (1234), щоб редагувати інформацію та додавати фото й новини.</p>
+            <p>Введіть пароль, щоб редагувати інформацію та додавати новини й фото прямо на сайті.</p>
             <form id="pw-form">
                 <input
                     type="password"
                     id="pw-input"
                     class="pw-input"
-                    inputmode="numeric"
                     placeholder="Пароль..."
                     autocomplete="off"
+                    inputmode="numeric"
                 >
                 <div class="pw-actions">
                     <button type="submit" class="pw-btn pw-btn-ok">Увійти</button>
@@ -994,24 +1089,24 @@
                 <button type="button" id="btn-exit-edit" class="ed-btn">Вимкнути режим</button>
             </div>
             <p class="editor-hint">
-                Натисніть на будь-який текст нижче, щоб змінити його прямо з телефону, або додайте нову новину, запис чи фото через форму нижче.
+                Клікніть по тексту картки чи плашки, щоб змінити його, або скористайтеся кнопками «↑ Вгору», «↓ Вниз», «🖼 Фото», «🎬 Відео» та «🗑 Видалити» біля кожного елемента.
             </p>
             <div class="editor-add-box">
                 <select id="new-post-type" class="editor-field" aria-label="Тип нового елемента">
-                    <option value="card">Тип: Звичайна картка (новина / пост)</option>
-                    <option value="alert">Тип: Статус-плашка (дорозвідка)</option>
+                    <option value="card">Тип: Звичайна картка</option>
+                    <option value="alert">Тип: Статус-плашка (як на скріні)</option>
                 </select>
                 <select id="new-post-panel" class="editor-field" aria-label="Розділ нового елемента">
-                    <option value="news-panel">Вкладка: Новини</option>
                     <option value="war-panel">Вкладка: Війна</option>
+                    <option value="news-panel">Вкладка: Новини</option>
+                    <option value="ads-panel">Вкладка: Реклама</option>
                 </select>
-                <input type="text" id="new-post-title" class="editor-field editor-full-field" placeholder="Заголовок новини (необов'язково)">
-                <input type="text" id="new-post-meta" class="editor-field editor-meta-field editor-full-field" placeholder="Час / тег (якщо пусто — підставиться поточний час)">
-                <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст новини, запису або статус-плашки..."></textarea>
+                <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
+                <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст запису або статус-плашки (наприклад: 10:50 — Поки дорозвідка)"></textarea>
 
                 <div id="editor-media-box" class="editor-media-box">
                     <div class="editor-media-group">
-                        <span class="editor-media-label">📷 Фото з галереї телефону або за посиланням</span>
+                        <span class="editor-media-label">Фото до картки</span>
                         <div class="editor-media-row">
                             <input type="file" id="new-post-photo-file" class="editor-field" accept="image/*" style="max-width: 260px;">
                             <input type="text" id="new-post-photo-url" class="editor-field" placeholder="Або посилання на фото (https://...)" style="flex: 1; min-width: 190px;">
@@ -1024,7 +1119,7 @@
                     </div>
 
                     <div class="editor-media-group">
-                        <span class="editor-media-label">🎬 Відео до картки (файл, YouTube або пряме посилання)</span>
+                        <span class="editor-media-label">Відео до картки (файл, YouTube або пряме посилання)</span>
                         <div class="editor-media-row">
                             <input type="file" id="new-post-video-file" class="editor-field" accept="video/*" style="max-width: 260px;">
                             <input type="text" id="new-post-video-url" class="editor-field" placeholder="Або посилання на YouTube / .mp4 / .webm" style="flex: 1; min-width: 190px;">
@@ -1038,10 +1133,10 @@
                 </div>
             </div>
             <div class="editor-btns">
-                <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">➕ Додати на сайт</button>
-                <button type="button" id="btn-save-content" class="ed-btn">💾 Зберегти правки</button>
-                <button type="button" id="btn-copy-html" class="ed-btn">📋 Скопіювати HTML</button>
-                <button type="button" id="btn-reset-content" class="ed-btn">↩️ Скинути правки</button>
+                <button type="button" id="btn-add-post" class="ed-btn ed-btn-primary">Додати</button>
+                <button type="button" id="btn-save-content" class="ed-btn">Зберегти на сайт</button>
+                <button type="button" id="btn-copy-html" class="ed-btn">Скопіювати HTML</button>
+                <button type="button" id="btn-reset-content" class="ed-btn">Скинути правки</button>
             </div>
             <div id="editor-status" class="editor-status"></div>
         </div>
@@ -1066,10 +1161,19 @@
         <!-- Перемикач вкладок -->
         <nav id="nav-tabs" class="nav-tabs" aria-label="Навігація по вкладках"></nav>
 
+        <!-- Віконце "Редагувати" (видно лише у вкладці Для адміна) -->
+        <div id="admin-edit-box" class="admin-edit-box">
+            <h2 class="admin-title">Редагування сайту</h2>
+            <p class="admin-subtitle">
+                Додавайте та видаляйте новини, інформацію, фото й відео прямо з телефону. Для входу потрібен пароль.
+            </p>
+            <button type="button" id="btn-open-editor" class="admin-edit-open-btn">✏️ Редагувати</button>
+        </div>
+
         <!-- Контейнер панелей вкладок -->
         <div id="panels-container" style="width: 100%;">
 
-            <!-- Вкладка 1: Війна -->
+            <!-- Вкладка 1: Війна (просто інформація без фото) -->
             <section id="war-panel" class="tab-panel active">
                 <main class="feed">
 
@@ -1236,38 +1340,19 @@
             <!-- Вкладка 4: Для адміна -->
             <section id="admin-panel" class="tab-panel">
                 <div class="admin-card searchable-item">
-                    <h2 class="admin-title">Для адміна — Керування та Лічильник</h2>
+                    <h2 class="admin-title">Для адміна — Лічильник</h2>
                     <p class="admin-subtitle">
-                        Керування сайтом з телефону або ПК та статистика відвідувань.
+                        Локальний лічильник активності на сайті (зберігається у поточному браузері).
                     </p>
-
-                    <!-- Віконце "Редагувати" з паролем 1234 для телефону -->
-                    <div class="admin-edit-box">
-                        <div class="admin-edit-box-header">
-                            <span class="admin-edit-box-title">✏️ Редагувати сайт</span>
-                            <button type="button" id="btn-open-pw-modal" class="item-ctrl-btn">Відкрити вікно входу</button>
-                        </div>
-                        <p class="admin-edit-box-desc">
-                            Введіть пароль (1234), щоб редагувати текст на сайті, додавати фото з телефону, новини або видаляти записи:
-                        </p>
-                        <form id="admin-inline-pw-form" class="admin-edit-form">
-                            <input
-                                type="password"
-                                id="admin-inline-pw-input"
-                                class="admin-edit-pass-input"
-                                inputmode="numeric"
-                                placeholder="Введіть пароль..."
-                                autocomplete="off"
-                            >
-                            <button type="submit" class="btn-admin-edit-open">Редагувати</button>
-                        </form>
-                        <div id="admin-inline-pw-error" class="admin-edit-error">Невірний пароль. Спробуйте ще раз.</div>
-                    </div>
 
                     <div class="stats-grid">
                         <div class="stat-box">
                             <div class="stat-label">Відкриттів сторінки</div>
                             <div id="stat-visits" class="stat-value">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Підтверджень 18+</div>
+                            <div id="stat-age-yes" class="stat-value">0</div>
                         </div>
                         <div class="stat-box">
                             <div class="stat-label">Кліків по рекламі</div>
@@ -1278,7 +1363,7 @@
                     <ul class="admin-list">
                         <li><strong>Останній візит:</strong> <span id="stat-last-visit">—</span></li>
                         <li><strong>Кліки по номерах:</strong> <span id="stat-ad-breakdown">838 995: 0 • 838 547: 0</span></li>
-                        <li><strong>Редагування з телефону та ПК:</strong> у віконці вище введіть пароль <code>1234</code> і натисніть <strong>Редагувати</strong> (на ПК також працює клавіша <code>F12</code>).</li>
+                        <li><strong>Редагування:</strong> натисніть кнопку «✏️ Редагувати» вгорі цієї вкладки (працює і з телефону), введіть пароль і редагуйте текст, додавайте фото чи відео, міняйте елементи місцями або видаляйте їх. На комп’ютері також працює <code>F12</code>.</li>
                     </ul>
 
                     <div class="admin-actions">
@@ -1294,7 +1379,7 @@
         // --- Database URL з Firebase Realtime Database ---
         const FIREBASE_DB_URL = 'https://lakoostaa-3df5f-default-rtdb.europe-west1.firebasedatabase.app';
 
-        // --- Пароль для відкриття редагування ---
+        // --- Пароль для відкриття редагування по F12 (можна змінити на свій) ---
         const ADMIN_EDIT_PASSWORD = '1234';
         const CONTENT_STORAGE_KEY = 'pizdabol_ua_content_v1';
 
@@ -1319,55 +1404,9 @@
             if (statusEl) statusEl.textContent = msg;
         }
 
-        function getFormattedCurrentTime() {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-        }
-
-        // --- Стиснення фото з телефону, щоб швидко зберігалось у Firebase та localStorage ---
-        function compressImageFile(file, maxWidth = 1280, quality = 0.8) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        let width = img.width;
-                        let height = img.height;
-
-                        if (width > maxWidth) {
-                            height = Math.round((height * maxWidth) / width);
-                            width = maxWidth;
-                        }
-
-                        const canvas = document.createElement('canvas');
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, width, height);
-
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-                        resolve(compressedDataUrl);
-                    };
-                    img.onerror = () => resolve(String(event.target?.result || ''));
-                    img.src = String(event.target?.result || '');
-                };
-                reader.onerror = () => reject(new Error('Не вдалося прочитати фото'));
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(String(reader.result || ''));
-                reader.onerror = () => reject(new Error('Не вдалося прочитати файл'));
-                reader.readAsDataURL(file);
-            });
-        }
-
         // --- Кнопки "↑ Вгору", "↓ Вниз", "🖼 Фото", "🎬 Відео", "🗑 Видалити" ---
         function ensureItemControls() {
+            document.querySelectorAll('#panels-container .item-edit-controls').forEach((el) => el.remove());
             document.querySelectorAll('#panels-container .feed > .entry-card, #panels-container .feed > .status-alert').forEach((item) => {
                 const isCard = item.classList.contains('entry-card');
                 let ctrl = item.querySelector(':scope > .item-edit-controls');
@@ -1444,10 +1483,59 @@
             const toolbar = document.getElementById('editor-toolbar');
             if (toolbar) {
                 toolbar.classList.toggle('active', enabled);
-                if (enabled) {
-                    toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
             }
+            const openBtn = document.getElementById('btn-open-editor');
+            if (openBtn) {
+                openBtn.classList.toggle('is-on', enabled);
+                openBtn.textContent = enabled ? '✅ Редагування увімкнено — до панелі' : '✏️ Редагувати';
+            }
+        }
+
+        // Після підміни вмісту (з бази або localStorage) повертаємо всі обробники
+        function afterContentReplaced() {
+            bindAdClickListeners();
+            renderStatsUI();
+            setEditableState(document.body.classList.contains('edit-mode'));
+            applySearchFilter();
+        }
+
+        // Стиснення фото з телефону (щоб не роздувати базу і сайт не гальмував)
+        async function readImageCompressed(file, maxSide = 1280, quality = 0.78) {
+            const dataUrl = await readFileAsDataUrl(file);
+            if (file.type === 'image/gif' || file.type === 'image/svg+xml') return dataUrl;
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    } catch (_) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        const MAX_VIDEO_BYTES = 6 * 1024 * 1024;
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => reject(new Error('Не вдалося прочитати файл'));
+                reader.readAsDataURL(file);
+            });
         }
 
         function getYouTubeEmbedUrl(rawUrl) {
@@ -1544,8 +1632,7 @@
             if (!file || !targetCard) return;
 
             try {
-                setEditorStatus('Обробка фото...');
-                const dataUrl = await compressImageFile(file);
+                const dataUrl = await readImageCompressed(file);
                 applyPhotoToCard(targetCard, dataUrl);
                 const result = await saveSharedContent(panelsContainer.innerHTML);
                 setEditorStatus(`Фото додано до картки. ${result.message}`);
@@ -1559,6 +1646,10 @@
             const targetCard = pendingVideoCard;
             pendingVideoCard = null;
             if (!file || !targetCard) return;
+            if (file.size > MAX_VIDEO_BYTES) {
+                setEditorStatus('Відео завелике (понад 6 МБ). Краще вставте посилання на YouTube.');
+                return;
+            }
 
             try {
                 const dataUrl = await readFileAsDataUrl(file);
@@ -1595,7 +1686,7 @@
         }
 
         async function deleteFeedItem(item) {
-            if (!confirm('Видалити цей запис?')) return;
+            if (!confirm('Видалити цей елемент?')) return;
             item.remove();
             const result = await saveSharedContent(panelsContainer.innerHTML);
             setEditorStatus(`Елемент видалено. ${result.message}`);
@@ -1611,12 +1702,7 @@
                         const data = await res.json();
                         if (typeof data === 'string' && data.trim()) {
                             panelsContainer.innerHTML = data;
-                            bindAllAdminHandlers();
-                            bindAdClickListeners();
-                            applySearchFilter();
-                            if (document.body.classList.contains('edit-mode')) {
-                                setEditableState(true);
-                            }
+                            afterContentReplaced();
                             return;
                         }
                     }
@@ -1627,21 +1713,26 @@
                 const savedPanelsHTML = localStorage.getItem(CONTENT_STORAGE_KEY);
                 if (savedPanelsHTML) {
                     panelsContainer.innerHTML = savedPanelsHTML;
-                    bindAllAdminHandlers();
-                    bindAdClickListeners();
-                    applySearchFilter();
+                    afterContentReplaced();
                 }
             } catch (_) {}
         }
 
         async function saveSharedContent(htmlString) {
+            // Прибираємо службові елементи режиму редагування, щоб відвідувачі не могли друкувати по тексту
+            const tmp = document.createElement('div');
+            tmp.innerHTML = htmlString;
+            tmp.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
+            tmp.querySelectorAll('.item-edit-controls').forEach((el) => el.remove());
+            htmlString = tmp.innerHTML;
+
             try {
                 localStorage.setItem(CONTENT_STORAGE_KEY, htmlString);
             } catch (_) {}
 
             const dbUrl = getCleanDbUrl();
             if (!dbUrl) {
-                return { synced: false, message: 'Збережено локально у браузері.' };
+                return { synced: false, message: 'Збережено локально у браузері (впишіть FIREBASE_DB_URL для всіх відвідувачів).' };
             }
 
             try {
@@ -1653,7 +1744,7 @@
                 if (!res.ok) {
                     return { synced: false, message: `Збережено локально, але база повернула помилку (${res.status}).` };
                 }
-                return { synced: true, message: 'Збережено на сайт — зміни видно всім відвідувачам!' };
+                return { synced: true, message: 'Збережено на сайт — зміни видно всім відвідувачам.' };
             } catch (_) {
                 return { synced: false, message: 'Збережено локально, не вдалося з’єднатися з базою.' };
             }
@@ -1661,7 +1752,6 @@
 
         // --- Поля медіа для нового запису та перемикання типу елемента ---
         const newPostTypeEl = document.getElementById('new-post-type');
-        const newPostTitleEl = document.getElementById('new-post-title');
         const newPostMetaEl = document.getElementById('new-post-meta');
         const newPostTextEl = document.getElementById('new-post-text');
         const newPostMediaBoxEl = document.getElementById('editor-media-box');
@@ -1730,13 +1820,11 @@
             const file = newPostPhotoFileEl.files && newPostPhotoFileEl.files[0];
             if (!file) return;
             try {
-                setEditorStatus('Стиснення фото...');
-                const dataUrl = await compressImageFile(file);
+                const dataUrl = await readImageCompressed(file);
                 pendingNewPostPhotoSrc = dataUrl;
-                pendingNewPostPhotoLabel = `Фото: ${file.name}`;
+                pendingNewPostPhotoLabel = `Файл: ${file.name}`;
                 if (newPostPhotoUrlEl) newPostPhotoUrlEl.value = '';
                 updateNewPostPhotoPreview(pendingNewPostPhotoSrc, pendingNewPostPhotoLabel);
-                setEditorStatus('Фото готове до публікації.');
             } catch (_) {
                 setEditorStatus('Не вдалося прочитати вибране фото.');
             }
@@ -1767,6 +1855,11 @@
         newPostVideoFileEl?.addEventListener('change', async () => {
             const file = newPostVideoFileEl.files && newPostVideoFileEl.files[0];
             if (!file) return;
+            if (file.size > MAX_VIDEO_BYTES) {
+                newPostVideoFileEl.value = '';
+                setEditorStatus('Відео завелике (понад 6 МБ). Краще вставте посилання на YouTube.');
+                return;
+            }
             try {
                 const dataUrl = await readFileAsDataUrl(file);
                 pendingNewPostVideoSrc = dataUrl;
@@ -1804,35 +1897,23 @@
             if (!newPostTypeEl || !newPostMetaEl || !newPostTextEl) return;
             const isAlert = newPostTypeEl.value === 'alert';
             newPostMetaEl.classList.toggle('hidden-field', isAlert);
-            if (newPostTitleEl) {
-                newPostTitleEl.classList.toggle('hidden-field', isAlert);
-            }
             if (newPostMediaBoxEl) {
                 newPostMediaBoxEl.style.display = isAlert ? 'none' : 'flex';
             }
             newPostTextEl.placeholder = isAlert
                 ? 'Текст статус-плашки (наприклад: 10:50 — Поки дорозвідка)'
-                : 'Текст новини або запису...';
+                : 'Текст нового запису...';
         }
 
         newPostTypeEl?.addEventListener('change', syncEditorFieldsByType);
         syncEditorFieldsByType();
 
-        // --- Модальне вікно пароля та вхід із вкладки "Для адміна" ---
+        // --- Модальне вікно пароля ---
         const pwGate = document.getElementById('pw-gate');
         const pwForm = document.getElementById('pw-form');
         const pwInput = document.getElementById('pw-input');
         const pwCancel = document.getElementById('pw-cancel');
         const pwError = document.getElementById('pw-error');
-
-        function activateEditorWithSuccess() {
-            setEditableState(true);
-            setEditorStatus(
-                getCleanDbUrl()
-                    ? 'Редагування увімкнено! Змінюйте текст або додавайте новини й фото.'
-                    : 'Редагування увімкнено.'
-            );
-        }
 
         function openPasswordModal() {
             if (document.body.classList.contains('edit-mode')) {
@@ -1842,7 +1923,7 @@
             pwError.style.display = 'none';
             pwInput.value = '';
             pwGate.classList.add('open');
-            setTimeout(() => pwInput.focus(), 50);
+            setTimeout(() => pwInput.focus(), 30);
         }
 
         function closePasswordModal() {
@@ -1857,59 +1938,20 @@
 
         pwForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            if (pwInput.value.trim() === ADMIN_EDIT_PASSWORD) {
+            if (pwInput.value === ADMIN_EDIT_PASSWORD) {
                 closePasswordModal();
-                activateEditorWithSuccess();
+                setEditableState(true);
+                document.getElementById('editor-toolbar')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setEditorStatus(
+                    getCleanDbUrl()
+                        ? 'Редагування увімкнено. Натисніть «Зберегти на сайт» для публікації всім.'
+                        : 'Редагування увімкнено (заповніть FIREBASE_DB_URL для збереження всім).'
+                );
             } else {
                 pwError.style.display = 'block';
                 pwInput.select();
             }
         });
-
-        function bindAllAdminHandlers() {
-            const inlineForm = document.getElementById('admin-inline-pw-form');
-            const inlineInput = document.getElementById('admin-inline-pw-input');
-            const inlineError = document.getElementById('admin-inline-pw-error');
-            const openModalBtn = document.getElementById('btn-open-pw-modal');
-
-            if (openModalBtn && openModalBtn.dataset.bound !== '1') {
-                openModalBtn.dataset.bound = '1';
-                openModalBtn.addEventListener('click', openPasswordModal);
-            }
-
-            if (inlineForm && inlineForm.dataset.bound !== '1') {
-                inlineForm.dataset.bound = '1';
-                inlineForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    if ((inlineInput?.value || '').trim() === ADMIN_EDIT_PASSWORD) {
-                        if (inlineError) inlineError.style.display = 'none';
-                        if (inlineInput) inlineInput.value = '';
-                        activateEditorWithSuccess();
-                    } else {
-                        if (inlineError) inlineError.style.display = 'block';
-                        inlineInput?.focus();
-                    }
-                });
-            }
-
-            const resetStatsBtn = document.getElementById('btn-reset-stats');
-            if (resetStatsBtn && resetStatsBtn.dataset.bound !== '1') {
-                resetStatsBtn.dataset.bound = '1';
-                resetStatsBtn.addEventListener('click', () => {
-                    stats = {
-                        visits: 1,
-                        adClicks: 0,
-                        ad838995: 0,
-                        ad838547: 0,
-                        lastVisit: formatNow()
-                    };
-                    saveStats(stats);
-                    renderStatsUI();
-                });
-            }
-
-            renderStatsUI();
-        }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e')) {
@@ -1919,6 +1961,9 @@
                 closePasswordModal();
             }
         });
+
+        // --- Кнопка "Редагувати" у вкладці Для адміна (для телефону) ---
+        document.getElementById('btn-open-editor')?.addEventListener('click', openPasswordModal);
 
         // --- Кнопки панелі редагування ---
         document.getElementById('btn-exit-edit')?.addEventListener('click', () => {
@@ -1933,20 +1978,19 @@
 
         document.getElementById('btn-add-post')?.addEventListener('click', async () => {
             const postType = newPostTypeEl?.value || 'card';
-            const targetPanelId = document.getElementById('new-post-panel')?.value || 'news-panel';
-            const titleText = (newPostTitleEl?.value || '').trim();
-            const metaText = (newPostMetaEl?.value || '').trim() || getFormattedCurrentTime();
+            const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
+            const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
             const bodyText = (newPostTextEl?.value || '').trim();
             const photoSrc = pendingNewPostPhotoSrc || (newPostPhotoUrlEl?.value || '').trim();
             const videoSrc = pendingNewPostVideoSrc || (newPostVideoUrlEl?.value || '').trim();
 
-            if (!bodyText && !titleText && !(postType === 'card' && (photoSrc || videoSrc))) {
-                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть заголовок, текст або додайте фото.');
+            if (!bodyText && !(postType === 'card' && (photoSrc || videoSrc))) {
+                setEditorStatus(postType === 'alert' ? 'Введіть текст статус-плашки.' : 'Введіть текст або додайте фото чи відео.');
                 return;
             }
 
             const feed = document.querySelector(`#${targetPanelId} .feed`);
-            const emptyEl = document.getElementById(targetPanelId === 'war-panel' ? 'war-empty' : 'news-empty');
+            const emptyEl = document.getElementById(targetPanelId.replace('-panel', '') + '-empty');
             if (!feed) return;
 
             if (postType === 'alert') {
@@ -1970,10 +2014,8 @@
                 article.className = 'entry-card searchable-item';
 
                 const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const safeTitle = titleText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-                const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
-                const titleBlockHtml = safeTitle ? `<h2 class="entry-title" data-editable="true">${safeTitle}</h2>` : '';
+                const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : (targetPanelId === 'ads-panel' ? 'Реклама' : 'Новини');
                 const textBlockHtml = safeBody ? `<p>${safeBody}</p>` : '';
 
                 article.innerHTML = `
@@ -1983,7 +2025,6 @@
                             <span class="tag" data-editable="true">${tagLabel}</span>
                         </div>
                     </div>
-                    ${titleBlockHtml}
                     <div class="entry-content" data-editable="true">
                         ${textBlockHtml}
                     </div>
@@ -1996,11 +2037,7 @@
                     applyVideoToCard(article, videoSrc);
                 }
 
-                // Додаємо свіжу новину або запис на самий верх стрічки
-                const firstFeedItem = feed.querySelector(':scope > .entry-card, :scope > .status-alert');
-                if (firstFeedItem) {
-                    feed.insertBefore(article, firstFeedItem);
-                } else if (emptyEl) {
+                if (emptyEl) {
                     feed.insertBefore(article, emptyEl);
                 } else {
                     feed.appendChild(article);
@@ -2008,13 +2045,10 @@
             }
 
             setEditableState(true);
-            if (newPostTitleEl) newPostTitleEl.value = '';
-            if (newPostMetaEl) newPostMetaEl.value = '';
             newPostTextEl.value = '';
             resetNewPostMediaInputs();
-            selectTab(targetPanelId);
             const result = await saveSharedContent(panelsContainer.innerHTML);
-            setEditorStatus(postType === 'alert' ? `Статус-плашку додано. ${result.message}` : `Новий запис додано! ${result.message}`);
+            setEditorStatus(postType === 'alert' ? `Статус-плашку додано. ${result.message}` : `Новий запис додано. ${result.message}`);
         });
 
         document.getElementById('btn-copy-html')?.addEventListener('click', () => {
@@ -2031,17 +2065,15 @@
         });
 
         document.getElementById('btn-reset-content')?.addEventListener('click', async () => {
-            if (!confirm('Скинути всі зміни до початкового стану?')) return;
             try {
                 localStorage.removeItem(CONTENT_STORAGE_KEY);
             } catch (_) {}
             panelsContainer.innerHTML = initialPanelsHTML;
             setEditableState(true);
-            bindAllAdminHandlers();
             bindAdClickListeners();
             applySearchFilter();
             const result = await saveSharedContent(panelsContainer.innerHTML);
-            setEditorStatus(`Початковий стан відновлено. ${result.message}`);
+            setEditorStatus(`Початковий текст відновлено. ${result.message}`);
         });
 
         // --- Лічильник активності (localStorage) ---
@@ -2056,6 +2088,7 @@
         function loadStats() {
             const fallback = {
                 visits: 0,
+                ageYes: 0,
                 adClicks: 0,
                 ad838995: 0,
                 ad838547: 0,
@@ -2083,11 +2116,13 @@
 
         function renderStatsUI() {
             const visitsEl = document.getElementById('stat-visits');
+            const ageYesEl = document.getElementById('stat-age-yes');
             const adClicksEl = document.getElementById('stat-ad-clicks');
             const lastVisitEl = document.getElementById('stat-last-visit');
             const breakdownEl = document.getElementById('stat-ad-breakdown');
 
             if (visitsEl) visitsEl.textContent = String(stats.visits);
+            if (ageYesEl) ageYesEl.textContent = String(stats.ageYes);
             if (adClicksEl) adClicksEl.textContent = String(stats.adClicks);
             if (lastVisitEl) lastVisitEl.textContent = stats.lastVisit;
             if (breakdownEl) {
@@ -2133,6 +2168,27 @@
 
         renderRocketsBackground();
 
+        // --- Логіка вікна 18+ ---
+        const ageGate = document.getElementById('age-gate');
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const ageError = document.getElementById('age-error');
+
+        btnYes.addEventListener('click', () => {
+            stats.ageYes += 1;
+            saveStats(stats);
+            renderStatsUI();
+
+            ageGate.style.opacity = '0';
+            setTimeout(() => {
+                ageGate.style.display = 'none';
+            }, 300);
+        });
+
+        btnNo.addEventListener('click', () => {
+            ageError.style.display = 'block';
+        });
+
         // --- Підрахунок кліків по контактах реклами ---
         function bindAdClickListeners() {
             document.querySelectorAll('.tg-contact-link').forEach((link) => {
@@ -2150,9 +2206,23 @@
         }
 
         bindAdClickListeners();
-        bindAllAdminHandlers();
 
-        // --- Конфігурація основних вкладок ---
+        // --- Скидання лічильника (делегування — працює і після підміни вмісту з бази) ---
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest || !e.target.closest('#btn-reset-stats')) return;
+            stats = {
+                visits: 1,
+                ageYes: 0,
+                adClicks: 0,
+                ad838995: 0,
+                ad838547: 0,
+                lastVisit: formatNow()
+            };
+            saveStats(stats);
+            renderStatsUI();
+        });
+
+        // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [
             { id: 'war-panel', label: 'Війна' },
             { id: 'news-panel', label: 'Новини' },
@@ -2188,6 +2258,10 @@
             });
             if (adminEdgeTab) {
                 adminEdgeTab.classList.toggle('active', activeTabId === 'admin-panel');
+            }
+            const adminEditBox = document.getElementById('admin-edit-box');
+            if (adminEditBox) {
+                adminEditBox.classList.toggle('visible', activeTabId === 'admin-panel');
             }
             document.querySelectorAll('.tab-panel').forEach((panel) => {
                 panel.classList.toggle('active', panel.id === activeTabId);

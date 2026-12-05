@@ -49,7 +49,6 @@
             filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.25));
         }
 
-
         /* --- Модальне вікно пароля (F12 або кнопка в адмінці) --- */
         .pw-overlay {
             position: fixed;
@@ -952,7 +951,6 @@
 
     <!-- Фоновий шар зі смайликами ракет -->
     <div id="rockets-bg" class="rockets-bg" aria-hidden="true"></div>
-
 
     <!-- Модальне вікно пароля при натисканні F12 або кнопки Редагувати -->
     <div id="pw-gate" class="pw-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
@@ -1900,7 +1898,7 @@
                 resetStatsBtn.addEventListener('click', () => {
                     stats = {
                         visits: 1,
-                                adClicks: 0,
+                        adClicks: 0,
                         ad838995: 0,
                         ad838547: 0,
                         lastVisit: formatNow()
@@ -1973,8 +1971,7 @@
 
                 const safeMeta = metaText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 const safeTitle = titleText.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/
-/g, '<br>');
+                const safeBody = bodyText.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
                 const tagLabel = targetPanelId === 'war-panel' ? 'Інформація' : 'Новини';
                 const titleBlockHtml = safeTitle ? `<h2 class="entry-title" data-editable="true">${safeTitle}</h2>` : '';
                 const textBlockHtml = safeBody ? `<p>${safeBody}</p>` : '';
@@ -2025,8 +2022,7 @@
             clone.querySelector('body')?.classList.remove('edit-mode');
             clone.querySelectorAll('[contenteditable]').forEach((el) => el.removeAttribute('contenteditable'));
             clone.querySelector('#editor-toolbar')?.classList.remove('active');
-            const htmlString = '<!DOCTYPE html>
-' + clone.outerHTML;
+            const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
 
             navigator.clipboard?.writeText(htmlString).then(
                 () => setEditorStatus('Повний HTML скопійовано у буфер обміну.'),
@@ -2136,7 +2132,6 @@
         }
 
         renderRocketsBackground();
-
 
         // --- Підрахунок кліків по контактах реклами ---
         function bindAdClickListeners() {

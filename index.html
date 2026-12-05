@@ -11,7 +11,6 @@
     <meta name="apple-mobile-web-app-title" content="Pizdabol.ua">
     <meta name="theme-color" content="#0e0e11">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-    <link rel="manifest" href="./manifest.json">
 
     <style>
         * {
@@ -987,6 +986,56 @@
             background: #166534;
         }
 
+        /* --- Сповіщення про нові записи --- */
+        .toast {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            left: 50%;
+            transform: translate(-50%, -140%);
+            width: calc(100% - 24px);
+            max-width: 420px;
+            z-index: 9800;
+            background: #18181c;
+            border: 1px solid #ef4444;
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #f4f4f5;
+            font-size: 14px;
+            line-height: 1.4;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 18px rgba(220, 38, 38, 0.35);
+            cursor: pointer;
+            opacity: 0;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+
+        .toast strong {
+            display: block;
+            color: #fca5a5;
+            font-size: 12.5px;
+            margin-bottom: 2px;
+        }
+
+        .notify-btn {
+            position: fixed;
+            left: 16px;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+            z-index: 50;
+            background: rgba(24, 24, 28, 0.94);
+            color: #f4f4f5;
+            border: 1px solid rgba(220, 38, 38, 0.55);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+        }
+
         /* --- Зручність на телефоні --- */
         @media (max-width: 600px) {
             body {
@@ -1074,6 +1123,10 @@
     <button type="button" id="admin-edge-tab" class="admin-edge-tab" data-tab="admin-panel" title="Відкрити вкладку Для адміна">
         Для адміна
     </button>
+
+    <!-- Кнопка увімкнення сповіщень та спливаюче повідомлення -->
+    <button type="button" id="notify-btn" class="notify-btn" style="display: none;">🔔 Сповіщення</button>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Основний контент сайту -->
     <div class="container">
@@ -1382,6 +1435,7 @@
         // --- Пароль для відкриття редагування по F12 (можна змінити на свій) ---
         const ADMIN_EDIT_PASSWORD = '1234';
         const CONTENT_STORAGE_KEY = 'pizdabol_ua_content_v1';
+        let lastRemoteHTML = '';
 
         const panelsContainer = document.getElementById('panels-container');
         const initialPanelsHTML = panelsContainer.innerHTML;
@@ -1496,6 +1550,7 @@
             bindAdClickListeners();
             renderStatsUI();
             setEditableState(document.body.classList.contains('edit-mode'));
+            updateActiveTabUI();
             applySearchFilter();
         }
 
@@ -1701,8 +1756,7 @@
                     if (res.ok) {
                         const data = await res.json();
                         if (typeof data === 'string' && data.trim()) {
-                            panelsContainer.innerHTML = data;
-                            afterContentReplaced();
+                            applyRemoteContent(data, true);
                             return;
                         }
                     }
@@ -1744,6 +1798,7 @@
                 if (!res.ok) {
                     return { synced: false, message: `Збережено локально, але база повернула помилку (${res.status}).` };
                 }
+                lastRemoteHTML = htmlString;
                 return { synced: true, message: 'Збережено на сайт — зміни видно всім відвідувачам.' };
             } catch (_) {
                 return { synced: false, message: 'Збережено локально, не вдалося з’єднатися з базою.' };
@@ -2316,6 +2371,166 @@
             applySearchFilter();
             searchInput.focus();
         });
+
+        // --- Автооновлення та сповіщення про нові записи ---
+        const POLL_INTERVAL_MS = 30000;
+        const PANEL_LABELS = { 'war-panel': 'Війна', 'news-panel': 'Новини', 'ads-panel': 'Реклама' };
+        const toastEl = document.getElementById('toast');
+        const notifyBtn = document.getElementById('notify-btn');
+        let toastTimer = null;
+
+        function normalizeItemText(el) {
+            const clone = el.cloneNode(true);
+            clone.querySelectorAll('.item-edit-controls').forEach((c) => c.remove());
+            return clone.textContent.replace(/\s+/g, ' ').trim().slice(0, 300);
+        }
+
+        function collectItemKeys() {
+            const result = {};
+            Object.keys(PANEL_LABELS).forEach((panelId) => {
+                const panel = document.getElementById(panelId);
+                result[panelId] = panel
+                    ? Array.from(panel.querySelectorAll('.feed > .entry-card, .feed > .status-alert')).map(normalizeItemText)
+                    : [];
+            });
+            return result;
+        }
+
+        function findNewItems(before, after) {
+            const items = [];
+            Object.keys(PANEL_LABELS).forEach((panelId) => {
+                const oldKeys = before[panelId] || [];
+                const newKeys = after[panelId] || [];
+                if (newKeys.length > oldKeys.length) {
+                    newKeys.filter((k) => !oldKeys.includes(k)).forEach((text) => items.push({ panelId, text }));
+                }
+            });
+            return items;
+        }
+
+        function showToast(item) {
+            if (!toastEl) return;
+            toastEl.innerHTML = '';
+            const title = document.createElement('strong');
+            title.textContent = '🔔 Нове у розділі «' + PANEL_LABELS[item.panelId] + '»';
+            const body = document.createElement('span');
+            body.textContent = item.text.slice(0, 140);
+            toastEl.appendChild(title);
+            toastEl.appendChild(body);
+            toastEl.onclick = () => {
+                selectTab(item.panelId);
+                toastEl.classList.remove('show');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+            toastEl.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toastEl.classList.remove('show'), 7000);
+        }
+
+        async function showSystemNotification(item) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const title = 'Pizdabol.ua • ' + PANEL_LABELS[item.panelId];
+            const options = {
+                body: item.text.slice(0, 140),
+                icon: './apple-touch-icon.png',
+                tag: 'pizdabol-' + item.text.slice(0, 40),
+                data: { tab: item.panelId }
+            };
+            try {
+                const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+                if (reg) {
+                    await reg.showNotification(title, options);
+                    return;
+                }
+            } catch (_) {}
+            try { new Notification(title, options); } catch (_) {}
+        }
+
+        function announceNewItems(items) {
+            const list = items.slice(0, 3);
+            if (document.hidden) {
+                list.forEach(showSystemNotification);
+            } else {
+                showToast(list[0]);
+            }
+        }
+
+        function applyRemoteContent(data, isInitial) {
+            const before = isInitial ? null : collectItemKeys();
+            panelsContainer.innerHTML = data;
+            lastRemoteHTML = data;
+            afterContentReplaced();
+            if (before) {
+                const items = findNewItems(before, collectItemKeys());
+                if (items.length) announceNewItems(items);
+            }
+        }
+
+        async function pollForUpdates() {
+            const dbUrl = getCleanDbUrl();
+            if (!dbUrl || document.body.classList.contains('edit-mode')) return;
+            try {
+                const res = await fetch(`${dbUrl}/pizdabol_content.json?t=${Date.now()}`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data === 'string' && data.trim() && data !== lastRemoteHTML) {
+                    applyRemoteContent(data, false);
+                }
+            } catch (_) {}
+        }
+
+        function refreshNotifyBtn() {
+            if (!notifyBtn) return;
+            const supported = 'Notification' in window;
+            notifyBtn.style.display = (supported && Notification.permission === 'default') ? 'block' : 'none';
+        }
+
+        notifyBtn?.addEventListener('click', async () => {
+            try { await Notification.requestPermission(); } catch (_) {}
+            refreshNotifyBtn();
+        });
+
+        setInterval(pollForUpdates, POLL_INTERVAL_MS);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) pollForUpdates();
+        });
+        window.addEventListener('focus', pollForUpdates);
+        window.addEventListener('online', pollForUpdates);
+        refreshNotifyBtn();
+
+        // --- Manifest прямо в коді (окремий manifest.json більше не потрібен) ---
+        if (/^https?:$/.test(location.protocol)) {
+            try {
+                const baseUrl = new URL('./', location.href).href;
+                const manifest = {
+                    name: 'Pizdabol.ua',
+                    short_name: 'Pizdabol',
+                    description: 'Інформація, новини та реклама',
+                    start_url: baseUrl,
+                    scope: baseUrl,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0e0e11',
+                    theme_color: '#0e0e11',
+                    icons: [{ src: new URL('./apple-touch-icon.png', baseUrl).href, sizes: '180x180', type: 'image/png' }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch (_) {}
+        }
+
+        // --- Service worker (встановлення на головний екран, офлайн-кеш, сповіщення) ---
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+            navigator.serviceWorker.addEventListener('message', (e) => {
+                if (e.data && e.data.type === 'open-tab' && PANEL_LABELS[e.data.tab]) {
+                    selectTab(e.data.tab);
+                }
+            });
+        }
 
         loadSharedContent();
     </script>

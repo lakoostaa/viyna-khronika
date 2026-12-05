@@ -11,6 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="Pizdabol.ua">
     <meta name="theme-color" content="#0e0e11">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.json">
 
     <style>
         * {
@@ -2432,7 +2433,7 @@
             const title = 'Pizdabol.ua • ' + PANEL_LABELS[item.panelId];
             const options = {
                 body: item.text.slice(0, 140),
-                icon: './apple-touch-icon.png',
+                icon: './icon-192.png',
                 tag: 'pizdabol-' + item.text.slice(0, 40),
                 data: { tab: item.panelId }
             };
@@ -2497,30 +2498,6 @@
         window.addEventListener('focus', pollForUpdates);
         window.addEventListener('online', pollForUpdates);
         refreshNotifyBtn();
-
-        // --- Manifest прямо в коді (окремий manifest.json більше не потрібен) ---
-        if (/^https?:$/.test(location.protocol)) {
-            try {
-                const baseUrl = new URL('./', location.href).href;
-                const manifest = {
-                    name: 'Pizdabol.ua',
-                    short_name: 'Pizdabol',
-                    description: 'Інформація, новини та реклама',
-                    start_url: baseUrl,
-                    scope: baseUrl,
-                    display: 'standalone',
-                    orientation: 'portrait',
-                    background_color: '#0e0e11',
-                    theme_color: '#0e0e11',
-                    icons: [{ src: new URL('./apple-touch-icon.png', baseUrl).href, sizes: '180x180', type: 'image/png' }]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = URL.createObjectURL(blob);
-                document.head.appendChild(link);
-            } catch (_) {}
-        }
 
         // --- Service worker (встановлення на головний екран, офлайн-кеш, сповіщення) ---
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

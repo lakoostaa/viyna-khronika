@@ -1155,7 +1155,7 @@
                     <option value="news-panel">Вкладка: Новини</option>
                     <option value="ads-panel">Вкладка: Реклама</option>
                 </select>
-                <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час / тег (наприклад: 01.12.2026 • 13:10)">
+                <input type="text" id="new-post-meta" class="editor-field editor-meta-field" placeholder="Час (порожнє = поточні дата й час автоматично)">
                 <textarea id="new-post-text" class="editor-field editor-textarea" placeholder="Текст запису або статус-плашки (наприклад: 10:50 — Поки дорозвідка)"></textarea>
 
                 <div id="editor-media-box" class="editor-media-box">
@@ -1228,7 +1228,7 @@
         <div id="panels-container" style="width: 100%;">
 
             <!-- Вкладка 1: Війна (просто інформація без фото) -->
-            <section id="war-panel" class="tab-panel active">
+            <section id="war-panel" class="tab-panel">
                 <main class="feed">
 
                     <article class="entry-card searchable-item">
@@ -1302,7 +1302,7 @@
             </section>
 
             <!-- Вкладка 2: Новини -->
-            <section id="news-panel" class="tab-panel">
+            <section id="news-panel" class="tab-panel active">
                 <main class="feed">
 
                     <article class="entry-card searchable-item">
@@ -2035,7 +2035,7 @@
         document.getElementById('btn-add-post')?.addEventListener('click', async () => {
             const postType = newPostTypeEl?.value || 'card';
             const targetPanelId = document.getElementById('new-post-panel')?.value || 'war-panel';
-            const metaText = (newPostMetaEl?.value || '').trim() || 'Оновлення';
+            const metaText = (newPostMetaEl?.value || '').trim() || formatPostTime();
             const bodyText = (newPostTextEl?.value || '').trim();
             const photoSrc = pendingNewPostPhotoSrc || (newPostPhotoUrlEl?.value || '').trim();
             const videoSrc = pendingNewPostVideoSrc || (newPostVideoUrlEl?.value || '').trim();
@@ -2060,11 +2060,7 @@
                     <span data-editable="true">${safeAlertText}</span>
                 `;
 
-                if (emptyEl) {
-                    feed.insertBefore(alertEl, emptyEl);
-                } else {
-                    feed.appendChild(alertEl);
-                }
+                feed.prepend(alertEl);
             } else {
                 const article = document.createElement('article');
                 article.className = 'entry-card searchable-item';
@@ -2093,11 +2089,7 @@
                     applyVideoToCard(article, videoSrc);
                 }
 
-                if (emptyEl) {
-                    feed.insertBefore(article, emptyEl);
-                } else {
-                    feed.appendChild(article);
-                }
+                feed.prepend(article);
             }
 
             setEditableState(true);
@@ -2231,6 +2223,7 @@
         const ageError = document.getElementById('age-error');
 
         btnYes.addEventListener('click', () => {
+            requestNotificationsOnce();
             stats.ageYes += 1;
             saveStats(stats);
             renderStatsUI();
@@ -2280,8 +2273,8 @@
 
         // --- Конфігурація основних вкладок (легко розширювати новими вкладками) ---
         const MAIN_TABS_CONFIG = [
-            { id: 'war-panel', label: 'Війна' },
             { id: 'news-panel', label: 'Новини' },
+            { id: 'war-panel', label: 'Війна' },
             { id: 'ads-panel', label: 'Реклама' }
         ];
 
@@ -2456,10 +2449,62 @@
             }
         }
 
+        function formatPostTime() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        }
+
+        // Дозвіл на сповіщення просимо автоматично лише один раз — при першому підтвердженні 18+
+        function requestNotificationsOnce() {
+            if (!('Notification' in window)) return;
+            let alreadyAsked = false;
+            try { alreadyAsked = localStorage.getItem('pizdabol_notif_asked') === '1'; } catch (_) {}
+            if (alreadyAsked || Notification.permission !== 'default') {
+                setupBackgroundChecks();
+                return;
+            }
+            try { localStorage.setItem('pizdabol_notif_asked', '1'); } catch (_) {}
+            try {
+                const result = Notification.requestPermission();
+                if (result && result.then) {
+                    result.then(() => { refreshNotifyBtn(); setupBackgroundChecks(); });
+                }
+            } catch (_) {}
+        }
+
+        function countFeedItems(html) {
+            return (String(html).match(/class="(?:entry-card|status-alert)[ "]/g) || []).length;
+        }
+
+        // Передаємо service worker-у, що саме ми бачили, щоб він міг сам шукати новини у фоні
+        function sendMetaToSW(html) {
+            if (!('serviceWorker' in navigator)) return;
+            const dbUrl = getCleanDbUrl();
+            if (!dbUrl || !html) return;
+            navigator.serviceWorker.ready.then((reg) => {
+                if (reg.active) {
+                    reg.active.postMessage({ type: 'meta', dbUrl, count: countFeedItems(html) });
+                }
+            }).catch(() => {});
+        }
+
+        // Фонові перевірки (Chrome/Edge на Android, коли сайт встановлено як додаток)
+        async function setupBackgroundChecks() {
+            if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                if ('periodicSync' in reg) {
+                    await reg.periodicSync.register('pizdabol-check', { minInterval: 15 * 60 * 1000 });
+                }
+            } catch (_) {}
+        }
+
         function applyRemoteContent(data, isInitial) {
             const before = isInitial ? null : collectItemKeys();
             panelsContainer.innerHTML = data;
             lastRemoteHTML = data;
+            sendMetaToSW(data);
             afterContentReplaced();
             if (before) {
                 const items = findNewItems(before, collectItemKeys());
@@ -2489,6 +2534,7 @@
         notifyBtn?.addEventListener('click', async () => {
             try { await Notification.requestPermission(); } catch (_) {}
             refreshNotifyBtn();
+            setupBackgroundChecks();
         });
 
         setInterval(pollForUpdates, POLL_INTERVAL_MS);
@@ -2498,6 +2544,7 @@
         window.addEventListener('focus', pollForUpdates);
         window.addEventListener('online', pollForUpdates);
         refreshNotifyBtn();
+        setupBackgroundChecks();
 
         // --- Service worker (встановлення на головний екран, офлайн-кеш, сповіщення) ---
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

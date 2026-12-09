@@ -1037,6 +1037,67 @@
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
         }
 
+        /* --- Банер "Увімкніть сповіщення" --- */
+        .notify-prompt {
+            display: none;
+            position: fixed;
+            left: 50%;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 460px;
+            z-index: 9700;
+            gap: 12px;
+            align-items: flex-start;
+            background: #18181c;
+            border: 1px solid #ef4444;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .notify-prompt.show {
+            display: flex;
+        }
+
+        .notify-prompt-icon {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .notify-prompt-text {
+            font-size: 14px;
+            line-height: 1.45;
+            color: #f4f4f5;
+        }
+
+        .notify-prompt-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .notify-prompt-yes,
+        .notify-prompt-later {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notify-prompt-yes {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .notify-prompt-later {
+            background: #2a2a30;
+            color: #d4d4d8;
+        }
+
         /* --- Зручність на телефоні --- */
         @media (max-width: 600px) {
             body {
@@ -1126,7 +1187,16 @@
     </button>
 
     <!-- Кнопка увімкнення сповіщень та спливаюче повідомлення -->
-    <button type="button" id="notify-btn" class="notify-btn" style="display: none;">🔔 Сповіщення</button>
+    <div id="notify-prompt" class="notify-prompt" role="dialog" aria-live="polite">
+        <div class="notify-prompt-icon">🔔</div>
+        <div class="notify-prompt-body">
+            <div id="notify-prompt-text" class="notify-prompt-text"></div>
+            <div class="notify-prompt-actions">
+                <button type="button" id="notify-prompt-yes" class="notify-prompt-yes">Увімкнути сповіщення</button>
+                <button type="button" id="notify-prompt-later" class="notify-prompt-later">Пізніше</button>
+            </div>
+        </div>
+    </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Основний контент сайту -->
@@ -2231,6 +2301,8 @@
             ageGate.style.opacity = '0';
             setTimeout(() => {
                 ageGate.style.display = 'none';
+                ageGatePassed = true;
+                updateNotifyPrompt();
             }, 300);
         });
 
@@ -2443,11 +2515,116 @@
         function announceNewItems(items) {
             const list = items.slice(0, 3);
             if (document.hidden) {
-                list.forEach(showSystemNotification);
+                if (!hasPushSub()) list.forEach(showSystemNotification);
             } else {
                 showToast(list[0]);
             }
         }
+
+        // --- Справжні push-сповіщення (приходять навіть коли сайт закритий) ---
+        const VAPID_PUBLIC_KEY = 'BNUDaBZ1E-I75f40V_I1CorR1lDvIDifuswcDqVnp1lmTMP5OnJ1J-Z0WrPueAfJg3JPKzQpzYQKOCNtZ6Y7Ei8';
+        const notifyPromptEl = document.getElementById('notify-prompt');
+        const notifyPromptTextEl = document.getElementById('notify-prompt-text');
+        const notifyPromptYesEl = document.getElementById('notify-prompt-yes');
+        const notifyPromptLaterEl = document.getElementById('notify-prompt-later');
+        let ageGatePassed = false;
+        let notifyPromptDismissed = false;
+        let nativePromptPending = false;
+
+        function urlBase64ToUint8Array(base64String) {
+            const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+            const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+            const raw = atob(base64);
+            const out = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+            return out;
+        }
+
+        async function hashEndpoint(endpoint) {
+            const data = new TextEncoder().encode(endpoint);
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);
+        }
+
+        function hasPushSub() {
+            try { return !!localStorage.getItem('pizdabol_sub_saved'); } catch (_) { return false; }
+        }
+
+        async function ensurePushSubscription() {
+            if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+            if (Notification.permission !== 'granted') return;
+            const dbUrl = getCleanDbUrl();
+            if (!dbUrl) return;
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+                    });
+                }
+                const json = sub.toJSON();
+                const id = await hashEndpoint(json.endpoint);
+                let saved = '';
+                try { saved = localStorage.getItem('pizdabol_sub_saved') || ''; } catch (_) {}
+                if (saved === id) return;
+                const res = await fetch(`${dbUrl}/push_subs/${id}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(json)
+                });
+                if (res.ok) {
+                    try { localStorage.setItem('pizdabol_sub_saved', id); } catch (_) {}
+                }
+            } catch (_) {}
+        }
+
+        function isIOSDevice() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function isStandaloneMode() {
+            return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        }
+
+        function hideNotifyPrompt() {
+            notifyPromptEl?.classList.remove('show');
+        }
+
+        function updateNotifyPrompt() {
+            if (!notifyPromptEl || !ageGatePassed || notifyPromptDismissed || nativePromptPending) {
+                hideNotifyPrompt();
+                return;
+            }
+            if ('Notification' in window) {
+                if (Notification.permission !== 'default') {
+                    hideNotifyPrompt();
+                    return;
+                }
+                notifyPromptTextEl.textContent = 'Увімкніть сповіщення, щоб одразу дізнаватися про нові новини.';
+                notifyPromptYesEl.style.display = '';
+                notifyPromptEl.classList.add('show');
+            } else if (isIOSDevice() && !isStandaloneMode()) {
+                notifyPromptTextEl.textContent = 'Щоб отримувати сповіщення на iPhone: натисніть «Поділитися» → «На екран Додому», потім відкрийте сайт з іконки на екрані й увімкніть сповіщення.';
+                notifyPromptYesEl.style.display = 'none';
+                notifyPromptEl.classList.add('show');
+            } else {
+                hideNotifyPrompt();
+            }
+        }
+
+        notifyPromptYesEl?.addEventListener('click', async () => {
+            nativePromptPending = true;
+            try { await Notification.requestPermission(); } catch (_) {}
+            nativePromptPending = false;
+            updateNotifyPrompt();
+            ensurePushSubscription();
+        });
+
+        notifyPromptLaterEl?.addEventListener('click', () => {
+            notifyPromptDismissed = true;
+            hideNotifyPrompt();
+        });
 
         function formatPostTime() {
             const now = new Date();
@@ -2461,16 +2638,25 @@
             let alreadyAsked = false;
             try { alreadyAsked = localStorage.getItem('pizdabol_notif_asked') === '1'; } catch (_) {}
             if (alreadyAsked || Notification.permission !== 'default') {
-                setupBackgroundChecks();
+                ensurePushSubscription();
                 return;
             }
             try { localStorage.setItem('pizdabol_notif_asked', '1'); } catch (_) {}
+            nativePromptPending = true;
             try {
                 const result = Notification.requestPermission();
                 if (result && result.then) {
-                    result.then(() => { refreshNotifyBtn(); setupBackgroundChecks(); });
+                    result.then(() => {
+                        nativePromptPending = false;
+                        updateNotifyPrompt();
+                        ensurePushSubscription();
+                    });
+                } else {
+                    nativePromptPending = false;
                 }
-            } catch (_) {}
+            } catch (_) {
+                nativePromptPending = false;
+            }
         }
 
         function countFeedItems(html) {
@@ -2492,6 +2678,7 @@
         // Фонові перевірки (Chrome/Edge на Android, коли сайт встановлено як додаток)
         async function setupBackgroundChecks() {
             if (!('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') return;
+            if ('PushManager' in window) return;
             try {
                 const reg = await navigator.serviceWorker.ready;
                 if ('periodicSync' in reg) {
@@ -2526,9 +2713,7 @@
         }
 
         function refreshNotifyBtn() {
-            if (!notifyBtn) return;
-            const supported = 'Notification' in window;
-            notifyBtn.style.display = (supported && Notification.permission === 'default') ? 'block' : 'none';
+            updateNotifyPrompt();
         }
 
         notifyBtn?.addEventListener('click', async () => {
@@ -2545,6 +2730,7 @@
         window.addEventListener('online', pollForUpdates);
         refreshNotifyBtn();
         setupBackgroundChecks();
+        ensurePushSubscription();
 
         // --- Service worker (встановлення на головний екран, офлайн-кеш, сповіщення) ---
         if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
